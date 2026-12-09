@@ -88,11 +88,20 @@ button{font:inherit;color:inherit;cursor:pointer}
 .tile{border:1px solid #6a7aa0;border-radius:12px;font-size:30px;font-weight:700;color:#e6efff;
   background:linear-gradient(145deg,#52618a,#2e3858);box-shadow:inset 0 2px 0 #ffffff22}
 .tile.e{visibility:hidden}
-.sw{position:relative;height:270px;border-radius:14px;overflow:hidden;background:#0a0713;border:1px solid #3a2f66;touch-action:none;--x:-300px;--y:-300px}
-.lit{position:absolute;inset:0;background:radial-gradient(circle at 50% 40%,#f3e4b0,#cdb27a);
-  -webkit-mask-image:radial-gradient(circle 82px at var(--x) var(--y),#000 50%,transparent 100%);
-  mask-image:radial-gradient(circle 82px at var(--x) var(--y),#000 50%,transparent 100%)}
-.dg{position:absolute;font-size:78px;font-weight:800;color:#1a0f24;filter:blur(var(--pblur));text-shadow:0 0 10px #000a}
+.sw{position:relative;height:300px;border-radius:14px;overflow:hidden;background:linear-gradient(#0a0713,#17102b);border:1px solid #3a2f66;touch-action:none;--x:-300px;--y:-300px}
+.sw .beam{position:absolute;inset:0;pointer-events:none;background:radial-gradient(circle 95px at var(--x) var(--y),rgba(255,232,170,.6),rgba(255,232,170,.14) 60%,transparent 100%);mix-blend-mode:screen}
+.sw .shelf{position:absolute;left:0;right:0;bottom:30px;height:11px;background:linear-gradient(#7a5645,#4c3329)}
+.fg{position:absolute;bottom:41px;width:64px;height:250px;transform:translateX(-50%)}
+.fig{position:absolute;bottom:0;left:4px;width:56px;height:56px;filter:brightness(.38);transition:filter .3s}
+.fig svg{width:100%;height:100%;display:block}
+.fg.hit .fig{filter:drop-shadow(0 0 8px #ffe9a0)}
+.cone{position:absolute;bottom:50px;left:50%;width:96px;height:190px;transform:translateX(-50%);opacity:0;transition:opacity .35s;
+  clip-path:polygon(34% 100%,66% 100%,100% 0,0 0);background:linear-gradient(to top,rgba(255,232,170,.85),rgba(255,232,170,.4))}
+.fg.hit .cone{opacity:1}
+.sh{position:absolute;left:50%;bottom:116px;transform:translateX(-50%);width:80px;height:80px;display:flex;align-items:center;justify-content:center;
+  font-size:74px;font-weight:800;color:#1a0f24;opacity:0;transition:opacity .35s;filter:blur(var(--pblur));text-shadow:0 0 8px #000a}
+.fg.hit .sh{opacity:1}
+.sh svg{width:78px;height:78px}.sh svg *{fill:#1a0f24!important}
 .dial{display:flex;flex-direction:column;align-items:center;gap:6px}
 .dial button{width:64px;height:44px;border-radius:12px;border:1px solid #6b58b8;background:#2a1f52;font-size:18px}
 .dial b{width:64px;height:68px;border-radius:12px;background:#0d0818;border:1px solid #3a2f66;font-size:40px;display:flex;align-items:center;justify-content:center;color:#f4d77a}
@@ -147,7 +156,6 @@ button{font:inherit;color:inherit;cursor:pointer}
 .mir{padding:22px 14px;background:#efe6c8;color:#2a2218;border-radius:4px;text-align:center;font:600 21px/1.5 Georgia,serif;transition:transform .8s;transform:scaleX(-1)}
 .mir.ok{transform:none}
 .dev{position:absolute;top:10px;right:54px;height:36px;padding:0 12px;border-radius:18px;border:1px solid #e8c070;background:#3a2c14;color:#f4d77a;font-size:14px;display:flex;align-items:center;gap:6px}
-.sw.all .lit{-webkit-mask-image:none;mask-image:none}
 .bar{border:0;border-radius:8px;width:100%}
 .bars{display:flex;gap:8px;align-items:flex-end;justify-content:center;height:190px}
 .bars button{width:52px;border:0;border-radius:10px;box-shadow:inset 0 3px 0 #ffffff55,0 4px 10px #0008}
@@ -679,7 +687,7 @@ function solveFoto(close){
   S.fo=S.fo.map((v,i)=>i);S.fotoDone=true;save();sfx.good();if(close)closePanel();applyAll();
   setTimeout(()=>say('Das Foto ist wieder ganz! Ein Blumentopf … so einer steht bei der Tür. Dort unter den Blättern sollte ich nachsehen.',6500),400);
 }
-function solveShadow(){const sw=document.querySelector('#sw');if(sw)sw.classList.add('all')}
+function solveShadow(){document.querySelectorAll('#sw .fg').forEach(f=>f.classList.add('hit'))}
 function pDrawer(){
   if(S.drawer){say('Die Schublade habe ich schon geöffnet. Die Taschenlampe habe ich ja schon mitgenommen.',4200);return}
   const cur=[3,3,3].map((v,i)=>v);
@@ -723,11 +731,24 @@ function pShadow(){
   if(!lampOn){say('Ohne Licht erkenne ich an der Wand nichts. Ich sollte die Taschenlampe einschalten.',4200);return}
   S.seenShadow=true;applyAll();
   const d=S.shadow.split('');
-  devSolve=solveShadow;openPanel('Schattenspiel',`<div class="sw" id="sw"><div class="lit"><span class="dg" style="left:7%;top:12%">${d[0]}</span><span class="dg" style="left:40%;top:48%">${d[1]}</span><span class="dg" style="left:72%;top:10%">${d[2]}</span></div></div><p class="msg">Zieh den Lichtkegel über die Wand. Drei Ziffern, von links nach rechts. Ein Zahlenschloss habe ich irgendwo gesehen … ein Koffer?</p>`,body=>{
+  const ICONS=[
+    '<svg viewBox="0 0 56 56"><g fill="#9b86d6"><ellipse cx="28" cy="34" rx="16" ry="20"/><path d="M16 18l4-9 6 8M30 17l6-8 4 9"/></g><circle cx="21" cy="29" r="4" fill="#fff"/><circle cx="35" cy="29" r="4" fill="#fff"/></svg>',
+    '<svg viewBox="0 0 56 56"><path d="M28 5 48 52H8Z" fill="#6fb59b"/><path d="M28 24 38 52H18Z" fill="#8fd6bb"/></svg>',
+    '<svg viewBox="0 0 56 56"><g fill="#d6a0b8"><ellipse cx="28" cy="40" rx="15" ry="13"/><ellipse cx="21" cy="14" rx="5" ry="16"/><ellipse cx="35" cy="16" rx="5" ry="15"/></g></svg>',
+    '<svg viewBox="0 0 56 56"><path d="M20 52Q4 36 22 20 24 30 30 28 28 14 34 4 52 26 40 40 36 52Z" fill="#e3b86a"/></svg>',
+    '<svg viewBox="0 0 56 56"><rect x="14" y="10" width="28" height="42" rx="3" fill="#6a8bd6"/><rect x="18" y="4" width="20" height="8" rx="2" fill="#8aa8ec"/></svg>'
+  ];
+  const pos=[11,30,50,70,89],digit=[0,null,1,null,2];
+  const figs=pos.map((x,i)=>`<div class="fg" style="left:${x}%"><div class="cone"></div><div class="sh">${digit[i]===null?ICONS[i]:d[digit[i]]}</div><div class="fig">${ICONS[i]}</div></div>`).join('');
+  devSolve=solveShadow;openPanel('Schattenspiel',`<div class="sw" id="sw">${figs}<div class="shelf"></div><div class="beam"></div></div><p class="msg">Lass den Lichtkegel über die Figuren wandern. Ihre Schatten an der Wand zeigen drei Ziffern, von links nach rechts. Ein Zahlenschloss habe ich irgendwo gesehen … ein Koffer?</p>`,body=>{
     const sw=body.querySelector('#sw');
-    const mv=e=>{const r=sw.getBoundingClientRect();sw.style.setProperty('--x',(e.clientX-r.left)+'px');sw.style.setProperty('--y',(e.clientY-r.top)+'px')};
+    const mv=e=>{
+      const r=sw.getBoundingClientRect();sw.style.setProperty('--x',(e.clientX-r.left)+'px');sw.style.setProperty('--y',(e.clientY-r.top)+'px');
+      sw.querySelectorAll('.fg').forEach(f=>{const q=f.querySelector('.fig').getBoundingClientRect();
+        f.classList.toggle('hit',Math.hypot(e.clientX-(q.left+q.width/2),e.clientY-(q.top+q.height/2))<36)});
+    };
     sw.addEventListener('pointerdown',e=>{mv(e);sw.setPointerCapture(e.pointerId)});
-    sw.addEventListener('pointermove',e=>{if(e.buttons||e.pointerType==='touch')mv(e)});
+    sw.addEventListener('pointermove',e=>{if(e.buttons||e.pointerType==='touch'||e.pointerType==='mouse')mv(e)});
   });
 }
 function pKoffer(){
