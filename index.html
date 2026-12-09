@@ -629,12 +629,12 @@ function pPic(){
 }
 function solveDrawer(){
   S.drawer=true;sfx.good();closePanel();applyAll();
-  setTimeout(()=>say('Klick! Die Schublade öffnet sich … darin liegt meine Taschenlampe. Aber die Batterien fehlen. Wo finde ich welche? Vielleicht bei etwas, das sich bewegen könnte …',6500),300);
+  setTimeout(()=>say(S.inv.includes('batt')?'Klick! Die Schublade öffnet sich … darin liegt meine Taschenlampe! Und die Batterien habe ich ja schon.':'Klick! Die Schublade öffnet sich … darin liegt meine Taschenlampe. Aber die Batterien fehlen. Wo finde ich welche? Vielleicht bei etwas, das sich bewegen könnte …',6500),300);
   giveItem('lamp');
 }
 function solveRobot(){
   S.robot=true;sfx.good();closePanel();applyAll();
-  setTimeout(()=>say('Die Brustplatte klappt auf – zwei Batterien! Die passen bestimmt in meine Taschenlampe.',4500),300);giveItem('batt');
+  setTimeout(()=>say(S.drawer?'Die Brustplatte klappt auf – zwei Batterien! Die passen bestimmt in meine Taschenlampe.':'Die Brustplatte klappt auf – zwei Batterien! Aber wo ist meine Taschenlampe?',4500),300);giveItem('batt');
 }
 function solveKoffer(){
   S.koffer=true;sfx.good();closePanel();applyAll();
