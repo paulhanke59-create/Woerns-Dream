@@ -118,6 +118,9 @@ button{font:inherit;color:inherit;cursor:pointer}
 #title h1 b{font-weight:700}
 #title p{margin:0;color:#b9aee0;font-size:15px;line-height:1.5;max-width:300px}
 #title .btn{width:220px;margin:6px 0 0}
+.thint,#thint{font-size:14px!important;color:#f4d77a!important;animation:pulse 2.4s ease-in-out infinite;transition:opacity 1s}
+#thint.gone{opacity:0;animation:none}
+@keyframes pulse{50%{opacity:.35}}
 .moonwrap{position:relative;margin-bottom:8px;transform-origin:50% -340px;animation:swing 7s ease-in-out infinite;filter:drop-shadow(0 0 22px #e8d9a066)}
 .moonwrap::before{content:'';position:absolute;left:58%;bottom:calc(100% - 16px);width:2px;height:396px;background:linear-gradient(transparent,#b9aee0aa)}
 #tstars{position:absolute;inset:0;z-index:0;pointer-events:none;overflow:hidden}
@@ -432,7 +435,8 @@ button{font:inherit;color:inherit;cursor:pointer}
     <h1><b>Wörns</b> Dream</h1>
     <p>Ein Traum, ein Zimmer, ein Zettel, den du nicht lesen kannst. Finde, was dir fehlt.</p>
     <button class="btn" id="go">Traum beginnen</button>
-    <p style="font-size:12px;opacity:.6">Mit Ton spielen: Tippe auf den Bildschirm, damit die Spieluhr erklingt. Im Spiel: wischen zum Umschauen, tippen zum Untersuchen.</p>
+    <p id="thint">♪ Tippe irgendwo, dann beginnt die Spieluhr zu spielen</p>
+    <p style="font-size:12px;opacity:.6">Mit Ton spielen. Im Spiel: wischen zum Umschauen, tippen zum Untersuchen.</p>
   </div>
 </div>
 
@@ -928,10 +932,14 @@ function particles(){
 let lullOn=false,lullTimer=0;
 function startTitleLullaby(){
   if(lullOn)return;startAudio();if(!AC)return;lullOn=true;
-  const loop=()=>{if(!lullOn)return;const d=playLullaby();lullTimer=setTimeout(loop,(d||10)*1000+3000)};loop();
+  const h=$('#thint');if(h)h.classList.add('gone');
+  const loop=()=>{if(!lullOn)return;const d=playLullaby();lullTimer=setTimeout(loop,(d||10)*1000+3000)};
+  if(AC.state==='running')loop();else AC.resume().then(loop,loop);
 }
 function stopTitleLullaby(){lullOn=false;clearTimeout(lullTimer);stopLullaby()}
-$('#title').addEventListener('pointerdown',e=>{if(e.target.closest('#go'))return;startTitleLullaby()});
+const titleTap=e=>{if(e.target.closest('#go'))return;startTitleLullaby()};
+$('#title').addEventListener('click',titleTap);
+$('#title').addEventListener('touchend',titleTap,{passive:true});
 function begin(cont){
   stopTitleLullaby();startAudio();
   $('#title').style.display='none';
@@ -954,7 +962,7 @@ $('#menu').onclick=()=>{
 particles();
 (function(){const t=$('#tstars');for(let i=0;i<30;i++){const d=document.createElement('i');d.className='ts';const z=5+Math.random()*9;
   d.style.cssText=`left:${Math.random()*96}%;top:${Math.random()*96}%;width:${z}px;height:${z}px;animation-duration:${2+Math.random()*4}s;animation-delay:-${Math.random()*6}s`;t.appendChild(d)}})();
-window.__wd={get S(){return S},get lull(){return lullOn},go,pZettel,pKeypad,wearGlasses};
+window.__wd={get S(){return S},get lull(){return lullOn},get acState(){return AC&&AC.state},go,pZettel,pKeypad,wearGlasses};
 })();
 </script>
 </body>
