@@ -716,6 +716,7 @@ function pRobot(){
 function pShadow(){
   if(S.koffer){say('Ja, das sind die Zahlen für den Koffer. Den habe ich schon geöffnet.',4200);return}
   if(!S.flash){say('Zu dunkel, um zwischen den Figuren etwas zu erkennen. Ich bräuchte Licht.');return}
+  if(!lampOn){say('Ohne Licht erkenne ich an der Wand nichts. Ich sollte die Taschenlampe einschalten.',4200);return}
   S.seenShadow=true;applyAll();
   const d=S.shadow.split('');
   devSolve=solveShadow;openPanel('Schattenspiel',`<div class="sw" id="sw"><div class="lit"><span class="dg" style="left:7%;top:12%">${d[0]}</span><span class="dg" style="left:40%;top:48%">${d[1]}</span><span class="dg" style="left:72%;top:10%">${d[2]}</span></div></div><p class="msg">Zieh den Lichtkegel über die Wand. Drei Ziffern, von links nach rechts. Ein Zahlenschloss habe ich irgendwo gesehen … ein Koffer?</p>`,body=>{
