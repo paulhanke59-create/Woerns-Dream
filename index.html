@@ -118,7 +118,13 @@ button{font:inherit;color:inherit;cursor:pointer}
 #title h1 b{font-weight:700}
 #title p{margin:0;color:#b9aee0;font-size:15px;line-height:1.5;max-width:300px}
 #title .btn{width:220px;margin:6px 0 0}
-.moon{width:90px;height:90px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#fffbe6,#e8d9a0);box-shadow:0 0 50px 14px #e8d9a055;margin-bottom:10px;animation:float 6s ease-in-out infinite}
+.moonwrap{position:relative;margin-bottom:8px;transform-origin:50% -340px;animation:swing 7s ease-in-out infinite;filter:drop-shadow(0 0 22px #e8d9a066)}
+.moonwrap::before{content:'';position:absolute;left:58%;bottom:calc(100% - 16px);width:2px;height:396px;background:linear-gradient(transparent,#b9aee0aa)}
+#tstars{position:absolute;inset:0;z-index:0;pointer-events:none;overflow:hidden}
+#title>*:not(#tstars){position:relative;z-index:1}
+.ts{position:absolute;background:#fff6d8;clip-path:polygon(50% 0,60% 40%,100% 50%,60% 60%,50% 100%,40% 60%,0 50%,40% 40%);opacity:0;animation:tws 3s ease-in-out infinite;filter:drop-shadow(0 0 4px #fff6d8)}
+@keyframes tws{0%,100%{opacity:0;transform:scale(.4) rotate(0)}50%{opacity:1;transform:scale(1) rotate(20deg)}}
+@keyframes swing{0%,100%{transform:rotate(-3deg)}50%{transform:rotate(3deg)}}
 @keyframes float{50%{transform:translateY(-10px)}}
 #end{position:absolute;inset:0;z-index:55;display:none;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:30px;text-align:center;
   background:radial-gradient(circle,#fffbe8,#f2e3b0 60%,#d9c58a);color:#2a2040;opacity:0;transition:opacity 2s}
@@ -412,7 +418,21 @@ button{font:inherit;color:inherit;cursor:pointer}
   <div id="lids"><div class="lid top"></div><div class="lid bot"></div><div id="lull"></div><div id="lullhint">Tippen zum Überspringen</div></div>
   <div id="end"><h1>Wörns erwacht</h1><p>Die Tür schwingt auf, und das Licht dahinter verschluckt den Traum. Alles ist scharf, alles ist klar.</p><p style="opacity:.6;font-size:13px">Danke fürs Spielen! Weitere Räume sind in Arbeit.</p><button class="btn" id="again">Nochmal träumen</button></div>
   <div id="title">
-    <div class="moon"></div>
+    <div id="tstars"></div>
+    <div class="moonwrap"><svg viewBox="0 0 160 180" width="150" height="169" aria-hidden="true">
+      <defs><radialGradient id="mg" cx=".3" cy=".4" r=".9"><stop offset="0" stop-color="#fffbe6"/><stop offset="1" stop-color="#e3d395"/></radialGradient></defs>
+      <path d="M95 20A70 70 0 1 0 95 160A100 100 0 0 1 95 20Z" fill="url(#mg)"/>
+      <g fill="none" stroke="#5a4a2a" stroke-width="3" stroke-linecap="round">
+        <path d="M34 78Q40 85 46 78"/><path d="M52 78Q58 85 64 78"/>
+        <path d="M38 113Q50 122 62 109"/>
+      </g>
+      <g fill="#f0a0a0" opacity=".55"><circle cx="35" cy="96" r="5"/><circle cx="61" cy="96" r="5"/></g>
+      <path d="M36 58C40 30 70 10 104 14 128 18 146 36 150 60 138 44 118 40 100 44 78 48 56 52 36 58Z" fill="#6a4fd0"/>
+      <path d="M36 58C40 30 70 10 104 14 128 18 146 36 150 60 138 44 118 40 100 44 78 48 56 52 36 58Z" fill="none" stroke="#4a37a0" stroke-width="2"/>
+      <path d="M34 60C56 53 80 49 102 44" fill="none" stroke="#f4efe0" stroke-width="8" stroke-linecap="round"/>
+      <g fill="#f4d77a"><circle cx="78" cy="30" r="2.4"/><circle cx="108" cy="26" r="2"/><circle cx="130" cy="42" r="2.2"/><circle cx="62" cy="44" r="1.8"/></g>
+      <circle cx="150" cy="63" r="9" fill="#f4efe0"/>
+    </svg></div>
     <h1><b>Wörns</b> Dream</h1>
     <p>Ein Traum, ein Zimmer, ein Zettel, den du nicht lesen kannst. Finde, was dir fehlt.</p>
     <button class="btn" id="go">Traum beginnen</button>
@@ -934,6 +954,8 @@ $('#menu').onclick=()=>{
   });
 };
 particles();
+(function(){const t=$('#tstars');for(let i=0;i<30;i++){const d=document.createElement('i');d.className='ts';const z=5+Math.random()*9;
+  d.style.cssText=`left:${Math.random()*96}%;top:${Math.random()*96}%;width:${z}px;height:${z}px;animation-duration:${2+Math.random()*4}s;animation-delay:-${Math.random()*6}s`;t.appendChild(d)}})();
 window.__wd={get S(){return S},go,pZettel,pKeypad,wearGlasses};
 })();
 </script>
