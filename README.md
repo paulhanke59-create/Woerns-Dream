@@ -13,7 +13,6 @@ Auf dem Handy lässt sich das Spiel über "Zum Startbildschirm hinzufügen" wie 
 - Wischen oder Pfeile: Wand wechseln
 - Antippen: Gegenstände untersuchen
 - Glitzernde Punkte zeigen noch ungelöste Stellen
-- Der Fortschritt wird automatisch auf dem Gerät gespeichert
 
 ## Spielablauf
 

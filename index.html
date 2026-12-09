@@ -153,6 +153,10 @@ button{font:inherit;color:inherit;cursor:pointer}
   radial-gradient(circle 200px at var(--lx) var(--ly),rgba(6,3,18,0) 0,rgba(6,3,18,0) 28%,rgba(6,3,18,.84) 100%)}
 @keyframes lton{0%{opacity:.3}30%{opacity:1}45%{opacity:.5}100%{opacity:1}}
 #game.ending #dark{opacity:0;transition:opacity 2s}
+#lull{position:absolute;left:0;right:0;top:42%;padding:0 30px;text-align:center;color:#b9aee0;font:300 21px/1.5 Georgia,serif;letter-spacing:1px;
+  opacity:0;transition:opacity 1.6s;pointer-events:none;text-shadow:0 0 16px #6a4fd0}
+#lull.show{opacity:1}
+#lullhint{position:absolute;left:0;right:0;bottom:calc(env(safe-area-inset-bottom) + 22px);text-align:center;color:#ffffff44;font-size:12px;letter-spacing:1px;pointer-events:none}
 #doorG{transform-box:fill-box;transform-origin:left center;transition:transform 2.8s cubic-bezier(.5,0,.8,.4)}
 .door-open #doorG{transform:scaleX(.07)}
 #doorLight{opacity:0;transition:opacity .8s}
@@ -405,14 +409,13 @@ button{font:inherit;color:inherit;cursor:pointer}
 
   <div id="panel"><div class="card"><button class="x" id="px">✕</button><div id="pbody"></div></div></div>
   <div id="ipaper"><span></span></div>
-  <div id="lids"><div class="lid top"></div><div class="lid bot"></div></div>
+  <div id="lids"><div class="lid top"></div><div class="lid bot"></div><div id="lull"></div><div id="lullhint">Tippen zum Überspringen</div></div>
   <div id="end"><h1>Wörns erwacht</h1><p>Die Tür schwingt auf, und das Licht dahinter verschluckt den Traum. Alles ist scharf, alles ist klar.</p><p style="opacity:.6;font-size:13px">Danke fürs Spielen! Weitere Räume sind in Arbeit.</p><button class="btn" id="again">Nochmal träumen</button></div>
   <div id="title">
     <div class="moon"></div>
     <h1><b>Wörns</b> Dream</h1>
     <p>Ein Traum, ein Zimmer, ein Zettel, den du nicht lesen kannst. Finde, was dir fehlt.</p>
-    <button class="btn" id="go">Einschlafen</button>
-    <button class="btn" id="cont" style="display:none">Weiterträumen</button>
+    <button class="btn" id="go">Traum beginnen</button>
     <p style="font-size:12px;opacity:.6">Mit Ton spielen. Wischen zum Umschauen, tippen zum Untersuchen.</p>
   </div>
 </div>
@@ -443,12 +446,18 @@ function save(){try{localStorage.setItem(SAVE,JSON.stringify(S))}catch(e){}}
 function load(){try{const j=localStorage.getItem(SAVE);if(!j)return null;const s=JSON.parse(j);return(s&&s.code&&!s.won)?s:null}catch(e){return null}}
 
 /* ---------- Ton ---------- */
-let AC=null, master=null, muted=false;
+let AC=null, master=null, muted=false, lullBus=null, fxIn=null;
 function startAudio(){
   if(AC)return;
   try{
     AC=new (window.AudioContext||window.webkitAudioContext)();
     master=AC.createGain();master.gain.value=muted?0:.55;master.connect(AC.destination);
+    if(AC.resume)AC.resume();
+    fxIn=AC.createGain();
+    const dl=AC.createDelay(1);dl.delayTime.value=.42;const fb=AC.createGain();fb.gain.value=.45;
+    const dlp=AC.createBiquadFilter();dlp.type='lowpass';dlp.frequency.value=2000;
+    fxIn.connect(dl);dl.connect(dlp);dlp.connect(fb);fb.connect(dl);dlp.connect(master);
+    lullBus=AC.createGain();lullBus.connect(master);lullBus.connect(fxIn);
     const lp=AC.createBiquadFilter();lp.type='lowpass';lp.frequency.value=700;lp.connect(master);
     [110,164.81,220,277.18,329.63].forEach((f,i)=>{
       const o=AC.createOscillator();o.type='sine';o.frequency.value=f;o.detune.value=(i-2)*7;
@@ -468,6 +477,41 @@ function tone(f,d,type,v,delay){
   g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v||.12,t+.02);g.gain.exponentialRampToValueAtTime(.0001,t+d);
   o.connect(g);g.connect(master);o.start(t);o.stop(t+d+.05);
 }
+/* Spieluhr: "Guten Abend, gut' Nacht" (Brahms, gemeinfrei), schief und schleichend unheimlich */
+const LULL=[[4,1],[4,1],[7,2],[4,1],[4,1],[7,2],[4,1],[7,1],[12,1],[11,1],[9,1],[9,1],[7,3]];
+function boxNote(f,t,d,v){
+  [[1,1],[2,.35],[4.02,.12],[5.97,.05]].forEach(([m,a])=>{
+    const o=AC.createOscillator(),g=AC.createGain();o.type='sine';o.frequency.value=f*m;
+    g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v*a,t+.008);g.gain.exponentialRampToValueAtTime(.0001,t+Math.max(.2,d/Math.pow(m,.3)));
+    o.connect(g);g.connect(lullBus);o.start(t);o.stop(t+d+.2);
+  });
+}
+function playLullaby(){
+  if(!AC||muted||!lullBus)return 0;
+  const now=AC.currentTime;lullBus.gain.cancelScheduledValues(now);lullBus.gain.setValueAtTime(1,now);
+  const t0=now+.6;let t=t0;const n=LULL.length;
+  LULL.forEach(([st,b],i)=>{
+    const k=i/(n-1);let semi=st;
+    if(k>.35&&st===4&&i%2===1)semi=3;
+    if(k>.6&&st===7&&i%3===0)semi=6;
+    const cents=Math.sin(i*1.9)*k*45-k*20;
+    const f=523.25*Math.pow(2,(semi+cents/100)/12);
+    const beat=.82*(1+.35*k);
+    boxNote(f,t,b*beat*1.7,.15);
+    t+=b*beat;
+  });
+  boxNote(523.25*Math.pow(2,18/12),t-1.4,2.6,.07);
+  [55,58.27].forEach(f=>{
+    const o=AC.createOscillator(),g=AC.createGain();o.type='sine';o.frequency.value=f;
+    g.gain.setValueAtTime(0,t0);g.gain.linearRampToValueAtTime(.05,t);g.gain.linearRampToValueAtTime(0,t+3);
+    o.connect(g);g.connect(lullBus);o.start(t0);o.stop(t+3.2);
+  });
+  return (t-t0)+2.2;
+}
+function stopLullaby(){
+  if(!AC||!lullBus)return;
+  const n=AC.currentTime;lullBus.gain.cancelScheduledValues(n);lullBus.gain.setValueAtTime(lullBus.gain.value,n);lullBus.gain.linearRampToValueAtTime(0,n+.8);
+}
 const sfx={
   tap(){tone(520,.09,'triangle',.08)},
   step(){tone(300+rnd(120),.07,'triangle',.07)},
@@ -484,7 +528,9 @@ function say(t,ms){
   const el=$('#say');el.textContent=t;el.classList.add('show');
   clearTimeout(sayT);sayT=setTimeout(()=>el.classList.remove('show'),Math.max(ms||0,3400,t.length*70));
 }
-const sleep=ms=>new Promise(r=>{if(skip)return r();setTimeout(r,ms)});
+let pend=[];
+const sleep=ms=>new Promise(r=>{if(skip)return r();const t=setTimeout(done,ms);function done(){clearTimeout(t);pend=pend.filter(x=>x!==done);r()}pend.push(done)});
+function doSkip(){skip=true;pend.slice().forEach(f=>f())}
 function setBlur(px){game.style.setProperty('--blur',px+'px')}
 
 /* ---------- Inventar ---------- */
@@ -829,7 +875,13 @@ async function intro(){
   skip=false;introRunning=true;
   const lids=$('#lids');lids.style.display='block';lids.style.opacity=1;lids.style.transition='';
   setLids(0);setBlur(20);
-  await sleep(1100);
+  const lull=$('#lull');lull.textContent='Guten Abend, gute Nacht …';lull.classList.add('show');
+  const d=playLullaby();
+  const t2=setTimeout(()=>{lull.classList.remove('show');setTimeout(()=>{lull.textContent='… schlaf gut, Wörns.';lull.classList.add('show')},1700)},(d||8)*550);
+  await sleep(d?d*1000:5000);
+  clearTimeout(t2);if(skip)stopLullaby();
+  lull.classList.remove('show');
+  await sleep(1300);
   const seq=[[.12,'… wo bin ich?',16],[.3,'Alles ist so verschwommen.',11],[.55,'Das ist mein Zimmer. Glaube ich.',7]];
   const ip=$('#ipaper');ip.firstChild.textContent=S.code.split('').join(' ');ip.classList.remove('show');
   let n=0;
@@ -846,10 +898,10 @@ async function intro(){
   lids.style.transition='opacity .6s';lids.style.opacity=0;
   await sleep(600);lids.style.display='none';
   introRunning=false;
-  say('Ich muss hier raus. Die Tür … der Zettel … aber ich kann nichts erkennen.',5200);
+  say('Ich muss hier raus. Die Tür … der Zettel … aber ich kann nichts erkennen. Ich sollte mich im Zimmer nach hilfreichen Dingen umsehen.',7500);
 }
-$('#lids').addEventListener('pointerdown',()=>{skip=true});
-$('#ipaper').addEventListener('pointerdown',()=>{skip=true});
+$('#lids').addEventListener('pointerdown',doSkip);
+$('#ipaper').addEventListener('pointerdown',doSkip);
 
 /* ---------- Start / Menü ---------- */
 function particles(){
@@ -869,7 +921,6 @@ function begin(cont){
   else{S=newState();save();applyAll();intro()}
 }
 $('#go').onclick=()=>begin(false);
-$('#cont').onclick=()=>begin(true);
 $('#again').onclick=()=>{resetEnding();S=newState();save();applyAll();intro()};
 $('#snd').onclick=()=>{
   startAudio();muted=!muted;if(master)master.gain.value=muted?0:.55;
@@ -877,13 +928,11 @@ $('#snd').onclick=()=>{
 };
 $('#menu').onclick=()=>{
   if(!S)return;
-  openPanel('Menü','<button class="btn" id="m1">Weiterträumen</button><button class="btn" id="m2">Neu beginnen (neuer Traum, neue Codes)</button>',b=>{
-    b.querySelector('#m1').onclick=closePanel;
+  openPanel('Menü','<button class="btn" id="m2">Neu beginnen (neuer Traum, neue Codes)</button>',b=>{
     b.querySelector('#m2').onclick=()=>{closePanel();resetEnding();S=newState();save();applyAll();intro()};
   });
 };
 particles();
-if(load())$('#cont').style.display='block';
 window.__wd={get S(){return S},go,pZettel,pKeypad,wearGlasses};
 })();
 </script>
