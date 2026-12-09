@@ -706,7 +706,7 @@ function pShadow(){
   });
 }
 function pKoffer(){
-  if(S.koffer){say('Den Koffer habe ich schon geöffnet. Die Uhrzeiger habe ich ja schon.',4200);return}
+  if(S.koffer){say('Den Koffer habe ich schon geöffnet. Außer den Uhrzeigern war nichts darin.',4200);return}
   const cur=[0,0,0];
   devSolve=solveKoffer;openPanel('Der Koffer',`<div class="row" id="dl"></div><p class="msg" id="m">Ein Zahlenschloss mit drei Stellen. Irgendwo habe ich eine passende Zahl gesehen.</p>`,body=>{
     const dl=body.querySelector('#dl');
