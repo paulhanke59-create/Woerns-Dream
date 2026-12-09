@@ -20,8 +20,8 @@ button{font:inherit;color:inherit;cursor:pointer}
   position:relative;margin:0 auto;max-width:520px;height:100vh;height:100dvh;overflow:hidden;background:#000}
 #stage{position:absolute;left:0;right:0;top:0;bottom:var(--invh);overflow:hidden;
   filter:blur(var(--blur));transition:filter 2.2s ease;touch-action:none;background:#120c24}
-.track{display:flex;width:300%;height:100%;transition:transform .55s cubic-bezier(.4,.1,.2,1)}
-.track svg{width:33.3333%;height:100%;flex:none;display:block}
+.track{display:flex;width:400%;height:100%;transition:transform .55s cubic-bezier(.4,.1,.2,1)}
+.track svg{width:25%;height:100%;flex:none;display:block}
 .hs{fill:transparent;cursor:pointer}
 .glint{fill:#fff6c8;transform-box:fill-box;transform-origin:center;animation:gl 2.4s ease-in-out infinite;pointer-events:none}
 .glint.off{display:none}
@@ -36,6 +36,8 @@ button{font:inherit;color:inherit;cursor:pointer}
 @keyframes rot{to{transform:rotate(360deg)}}
 #drawerG{transition:transform .5s}
 #drawerG.open{transform:translateY(13px)}
+#clockHands{display:none}
+.clock-done #clockHands{display:block}
 #kofferO{display:none}
 .koffer-open #kofferO{display:block}
 .koffer-open #kofferC{display:none}
@@ -129,6 +131,19 @@ button{font:inherit;color:inherit;cursor:pointer}
   font:700 36px ui-monospace,Menlo,Consolas,monospace;letter-spacing:3px;white-space:nowrap;transition:opacity 1.4s,transform 1.4s}
 #ipaper.show{opacity:1;transform:translate(-50%,-50%) rotate(-3deg) scale(1)}
 #ipaper span{display:inline-block;filter:blur(9px)}
+.mir{padding:22px 14px;background:#efe6c8;color:#2a2218;border-radius:4px;text-align:center;font:600 21px/1.5 Georgia,serif;transition:transform .8s;transform:scaleX(-1)}
+.mir.ok{transform:none}
+.bar{border:0;border-radius:8px;width:100%}
+.bars{display:flex;gap:8px;align-items:flex-end;justify-content:center;height:190px}
+.bars button{width:52px;border:0;border-radius:10px;box-shadow:inset 0 3px 0 #ffffff55,0 4px 10px #0008}
+.bars button:active{filter:brightness(1.4);transform:translateY(3px)}
+.dots{display:flex;gap:12px;justify-content:center;padding:18px;background:#efe6c8;border-radius:4px}
+.dots i{width:34px;height:34px;border-radius:50%;box-shadow:inset 0 -3px 0 #0003}
+.jig{display:grid;grid-template-columns:repeat(3,1fr);gap:3px;width:min(100%,300px);margin:0 auto;background:#000;padding:3px;border-radius:6px}
+.jig button{padding:0;border:2px solid transparent;aspect-ratio:1;background:none;display:block}
+.jig button.sel{border-color:#f4d77a}
+.jig svg{width:100%;height:100%;display:block}
+.cface{display:block;margin:0 auto;width:min(100%,260px)}
 #flash{position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none;z-index:40;transition:opacity 1.6s}
 #flash.on{opacity:.85;transition:opacity .15s}
 </style>
@@ -144,6 +159,8 @@ button{font:inherit;color:inherit;cursor:pointer}
   <linearGradient id="beam" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#cfe9ff" stop-opacity=".28"/><stop offset="1" stop-color="#cfe9ff" stop-opacity="0"/></linearGradient>
   <radialGradient id="moonglow"><stop offset="0" stop-color="#fff6d5" stop-opacity=".6"/><stop offset="1" stop-color="#fff6d5" stop-opacity="0"/></radialGradient>
   <radialGradient id="doorlight" cx=".5" cy="0" r="1"><stop offset="0" stop-color="#fff2b8" stop-opacity=".7"/><stop offset="1" stop-color="#fff2b8" stop-opacity="0"/></radialGradient>
+  <linearGradient id="mirg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#9ec0ea"/><stop offset="1" stop-color="#2b3f78"/></linearGradient>
+  <symbol id="photo" viewBox="0 0 300 300"><rect width="300" height="300" fill="#d9c08f"/><rect width="300" height="170" fill="#e8d6a8"/><circle cx="248" cy="52" r="26" fill="#f6e08a"/><ellipse cx="62" cy="62" rx="36" ry="14" fill="#fff8e0"/><ellipse cx="84" cy="54" rx="24" ry="12" fill="#fff8e0"/><path d="M116 170 150 118 184 170Z" fill="#a8784f"/><rect x="124" y="150" width="52" height="20" fill="#c99a6a"/><rect y="170" width="300" height="130" fill="#8c6a45"/><path d="M104 196H196L186 288H114Z" fill="#a85a3a"/><rect x="98" y="184" width="104" height="16" rx="4" fill="#c06a46"/><g fill="#4f9a58"><path d="M150 188Q96 132 108 76 150 116 150 188Z"/><path d="M150 188Q204 122 198 70 158 118 150 188Z"/><path d="M150 188Q138 120 152 56 170 120 150 188Z"/></g><g fill="#e86a8a"><circle cx="40" cy="244" r="9"/><circle cx="64" cy="266" r="9"/><circle cx="30" cy="278" r="9"/></g><g fill="none" stroke="#2a2018" stroke-width="3.5"><circle cx="232" cy="262" r="11"/><circle cx="258" cy="262" r="11"/><path d="M243 260q4-3 4 0"/></g></symbol>
   <pattern id="pat" width="40" height="40" patternUnits="userSpaceOnUse">
     <rect width="40" height="40" fill="none"/><path d="M20 0V40" stroke="#ffffff" stroke-opacity=".035" stroke-width="2"/>
     <circle cx="10" cy="12" r="1.6" fill="#fff" fill-opacity=".09"/><circle cx="30" cy="30" r="2.2" fill="#fff" fill-opacity=".07"/>
@@ -225,8 +242,8 @@ button{font:inherit;color:inherit;cursor:pointer}
           <g stroke="#3a2c24" stroke-width="3" stroke-linecap="round">
             <path d="M0-40V-34M0 40V34M-40 0H-34M40 0H34"/>
           </g>
-          <line class="hand h" x1="0" y1="0" x2="0" y2="-24" stroke="#2a2018" stroke-width="5" stroke-linecap="round"/>
-          <line class="hand" x1="0" y1="0" x2="0" y2="-36" stroke="#2a2018" stroke-width="3" stroke-linecap="round"/>
+          <g id="clockHands"><line class="hand h" x1="0" y1="0" x2="0" y2="-24" stroke="#2a2018" stroke-width="5" stroke-linecap="round"/>
+          <line class="hand" x1="0" y1="0" x2="0" y2="-36" stroke="#2a2018" stroke-width="3" stroke-linecap="round"/></g>
           <circle r="4" fill="#c0392b"/>
         </g>
         <!-- Regal oben -->
@@ -271,6 +288,7 @@ button{font:inherit;color:inherit;cursor:pointer}
             <g stroke="#e8c070" stroke-width="3" fill="none"><circle cx="48" cy="40" r="9"/><circle cx="78" cy="40" r="9"/><path d="M57 38q4-3 12 0"/></g>
           </g>
         </g>
+        <circle class="glint" id="g-clock" cx="180" cy="104" r="5"/>
         <circle class="glint" id="g-shadow" cx="180" cy="224" r="5"/>
         <circle class="glint" id="g-robot" cx="82" cy="330" r="5"/>
         <circle class="glint" id="g-koffer" cx="266" cy="490" r="5"/>
@@ -280,7 +298,37 @@ button{font:inherit;color:inherit;cursor:pointer}
         <rect class="hs" data-hs="koffer" x="192" y="422" width="148" height="106"/>
       </svg>
 
-      <!-- WAND 3: Tür -->
+      <!-- WAND 3: Spiegel und Glockenspiel -->
+      <svg viewBox="0 0 360 560" preserveAspectRatio="xMidYMid slice" id="wm">
+        <rect width="360" height="560" fill="url(#wallg)"/>
+        <rect width="360" height="440" fill="url(#pat)"/>
+        <rect y="440" width="360" height="120" fill="url(#floorg)"/>
+        <rect y="432" width="360" height="12" fill="#1c1433"/>
+        <ellipse cx="200" cy="500" rx="150" ry="26" fill="#4a3a8a" opacity=".45"/>
+        <g transform="translate(142 190)">
+          <ellipse rx="86" ry="116" fill="#b8903f"/><ellipse rx="80" ry="110" fill="#8a6a28"/>
+          <ellipse rx="74" ry="104" fill="url(#mirg)"/>
+          <path d="M-44 -66Q-10 -92 32 -62" stroke="#fff" stroke-opacity=".3" stroke-width="9" fill="none" stroke-linecap="round"/>
+          <circle cx="34" cy="-26" r="14" fill="#fff6d5" opacity=".4"/>
+          <circle cx="-24" cy="40" r="3" fill="#fff" opacity=".5"/>
+        </g>
+        <g transform="translate(198 286) rotate(9)"><rect width="56" height="40" fill="#efe6c8"/><circle cx="28" cy="4" r="3" fill="#c0392b"/><g fill="#6a5f4a"><rect x="7" y="14" width="40" height="3"/><rect x="7" y="21" width="30" height="3"/><rect x="7" y="28" width="38" height="3"/></g></g>
+        <g transform="translate(156 396)">
+          <rect x="4" y="12" width="8" height="40" fill="#3a261f"/><rect x="138" y="12" width="8" height="40" fill="#3a261f"/>
+          <rect width="150" height="14" rx="3" fill="url(#wood)"/>
+          <rect x="-4" y="-12" width="158" height="9" rx="3" fill="#9a8a6a"/>
+          <rect x="6" y="-62" width="22" height="50" rx="4" fill="#e86a6a"/><rect x="34" y="-57" width="22" height="45" rx="4" fill="#e8a35a"/>
+          <rect x="62" y="-52" width="22" height="40" rx="4" fill="#e8d85a"/><rect x="90" y="-47" width="22" height="35" rx="4" fill="#6ac47a"/>
+          <rect x="118" y="-42" width="22" height="30" rx="4" fill="#6a8fe8"/>
+          <path d="M150 -20 176 -40" stroke="#c9b48a" stroke-width="4" stroke-linecap="round"/><circle cx="178" cy="-42" r="6" fill="#c9b48a"/>
+        </g>
+        <circle class="glint" id="g-mirror" cx="142" cy="190" r="5"/>
+        <circle class="glint" id="g-glock" cx="230" cy="360" r="5"/>
+        <rect class="hs" data-hs="spiegel" x="54" y="76" width="168" height="228"/>
+        <rect class="hs" data-hs="glock" x="146" y="330" width="190" height="90"/>
+      </svg>
+
+      <!-- WAND 4: Tür -->
       <svg viewBox="0 0 360 560" preserveAspectRatio="xMidYMid slice" id="w2">
         <rect width="360" height="560" fill="url(#wallg)"/>
         <rect width="360" height="440" fill="url(#pat)"/>
@@ -309,8 +357,10 @@ button{font:inherit;color:inherit;cursor:pointer}
         </g>
         <!-- Pflanze -->
         <g transform="translate(14 404)"><path d="M4 0h30l-4 34H8Z" fill="#7a4a3a"/><path d="M19 0Q2-30 6-46Q22-30 19 0ZM19 0Q36-26 34-44Q18-26 19 0ZM19 0Q18-36 20-56Q28-30 19 0Z" fill="#4f9a78"/></g>
+        <circle class="glint" id="g-plant" cx="30" cy="396" r="5"/>
         <circle class="glint" id="g-zettel" cx="38" cy="278" r="5"/>
         <circle class="glint" id="g-keypad" cx="320" cy="280" r="5"/>
+        <rect class="hs" data-hs="plant" x="6" y="344" width="52" height="96"/>
         <rect class="hs" data-hs="zettel" x="4" y="236" width="70" height="84"/>
         <rect class="hs" data-hs="keypad" x="286" y="228" width="68" height="102"/>
         <rect class="hs" data-hs="door" x="72" y="72" width="196" height="368"/>
@@ -320,7 +370,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 
   <div id="parts"></div>
   <div id="vig"></div>
-  <div id="dots"><i class="on"></i><i></i><i></i></div>
+  <div id="dots"><i class="on"></i><i></i><i></i><i></i></div>
   <button class="nav hide" id="prev" aria-label="Links">‹</button>
   <button class="nav" id="next" aria-label="Rechts">›</button>
   <div id="hud"><button id="snd" aria-label="Ton">♪</button><button id="menu" aria-label="Menü">☰</button></div>
@@ -331,7 +381,7 @@ button{font:inherit;color:inherit;cursor:pointer}
   <div id="panel"><div class="card"><button class="x" id="px">✕</button><div id="pbody"></div></div></div>
   <div id="ipaper"><span></span></div>
   <div id="lids"><div class="lid top"></div><div class="lid bot"></div></div>
-  <div id="end"><h1>Wörns erwacht</h1><p>Die Tür schwingt auf, und das Licht dahinter verschluckt den Traum. Alles ist scharf, alles ist klar.</p><p style="opacity:.6;font-size:13px">Ende des Prototyps – weitere Rätsel folgen.</p><button class="btn" id="again">Nochmal träumen</button></div>
+  <div id="end"><h1>Wörns erwacht</h1><p>Die Tür schwingt auf, und das Licht dahinter verschluckt den Traum. Alles ist scharf, alles ist klar.</p><p style="opacity:.6;font-size:13px">Danke fürs Spielen! Weitere Räume sind in Arbeit.</p><button class="btn" id="again">Nochmal träumen</button></div>
   <div id="title">
     <div class="moon"></div>
     <h1><b>Wörns</b> Dream</h1>
@@ -347,7 +397,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 'use strict';
 const $=s=>document.querySelector(s);
 const game=$('#game'), track=$('#track');
-const SAVE='woerns-dream-v1';
+const SAVE='woerns-dream-v2';
 let S=null, skip=false, introRunning=false;
 const rnd=n=>Math.floor(Math.random()*n);
 
@@ -355,7 +405,11 @@ const rnd=n=>Math.floor(Math.random()*n);
 function newState(){
   const sym=[0,1,2,3].sort(()=>Math.random()-.5).slice(0,3);
   let code='';for(let i=0;i<6;i++)code+=rnd(10);
-  return {sym,shadow:String(100+rnd(900)),code,wall:0,inv:[],drawer:false,robot:false,flash:false,koffer:false,worn:false,won:false};
+  let th=1+rnd(12),tb=1+rnd(12);if(th===12&&tb===12)tb=5;
+  const mel=[];for(let i=0;i<5;i++){let n;do{n=rnd(5)}while(i&&n===mel[i-1]);mel.push(n)}
+  let fo;do{fo=[0,1,2,3,4,5,6,7,8].sort(()=>Math.random()-.5)}while(fo.every((v,i)=>v===i));
+  return {sym,shadow:String(100+rnd(900)),code,wall:0,inv:[],drawer:false,robot:false,flash:false,koffer:false,worn:false,won:false,
+    th,tb,mel,fo,clockDone:false,glock:false,fotoDone:false,gotGlasses:false,seenMirror:false};
 }
 function save(){try{localStorage.setItem(SAVE,JSON.stringify(S))}catch(e){}}
 function load(){try{const j=localStorage.getItem(SAVE);if(!j)return null;const s=JSON.parse(j);return(s&&s.code&&!s.won)?s:null}catch(e){return null}}
@@ -408,12 +462,15 @@ function setBlur(px){game.style.setProperty('--blur',px+'px')}
 const ICON={
   lamp:on=>`<svg viewBox="0 0 48 48"><rect x="6" y="19" width="24" height="11" rx="3" fill="#8d8fa8"/><path d="M30 17h8l4-5v24l-4-5h-8z" fill="#b9bbd4"/>${on?'<path d="M42 14 48 6V42L42 34Z" fill="#fff3b0"/>':''}<rect x="12" y="21" width="8" height="3" fill="${on?'#ffe27a':'#555a78'}"/></svg>`,
   batt:()=>`<svg viewBox="0 0 48 48"><rect x="7" y="17" width="15" height="24" rx="3" fill="#4b9b6a"/><rect x="11" y="12" width="7" height="5" fill="#ccd"/><rect x="26" y="17" width="15" height="24" rx="3" fill="#4b9b6a"/><rect x="30" y="12" width="7" height="5" fill="#ccd"/></svg>`,
+  zeiger:()=>`<svg viewBox="0 0 48 48"><g stroke="#cfd3e8" stroke-linecap="round"><path d="M24 26 24 8" stroke-width="5"/><path d="M24 26 38 34" stroke-width="3.5"/></g><circle cx="24" cy="26" r="4" fill="#c0392b"/></svg>`,
+  noten:()=>`<svg viewBox="0 0 48 48"><rect x="8" y="6" width="32" height="36" rx="2" fill="#efe6c8"/><circle cx="16" cy="16" r="3.5" fill="#e86a6a"/><circle cx="26" cy="22" r="3.5" fill="#6ac47a"/><circle cx="16" cy="30" r="3.5" fill="#6a8fe8"/><circle cx="30" cy="36" r="3.5" fill="#e8d85a"/></svg>`,
+  foto:()=>`<svg viewBox="0 0 48 48"><rect x="7" y="7" width="34" height="34" fill="#f4eee0"/><rect x="10" y="10" width="28" height="22" fill="#b89968"/><path d="M10 32 20 22 28 28 38 18V32Z" fill="#6f8f5a"/><path d="M26 6 34 20" stroke="#0007" stroke-width="2"/></svg>`,
   glasses:()=>`<svg viewBox="0 0 48 48"><g fill="none" stroke="#e8c070" stroke-width="3"><circle cx="14" cy="27" r="9"/><circle cx="34" cy="27" r="9"/><path d="M23 25q1-3 2 0M5 25 2 20M43 25l3-5"/></g></svg>`
 };
-const ITEMNAME={lamp:()=>S.flash?'Eine Taschenlampe. Sie leuchtet.':'Eine Taschenlampe. Sie ist leer.',batt:()=>'Zwei Batterien.',glasses:()=>'Meine Brille.'};
+const ITEMNAME={lamp:()=>S.flash?'Eine Taschenlampe. Sie leuchtet.':'Eine Taschenlampe. Sie ist leer.',batt:()=>'Zwei Batterien.',zeiger:()=>'Zwei Uhrzeiger. Ich weiß, wo sie hingehören.',noten:()=>'',foto:()=>'',glasses:()=>'Meine Brille.'};
 function renderInv(){
   const inv=$('#inv');inv.innerHTML='';
-  for(let i=0;i<4;i++){
+  for(let i=0;i<5;i++){
     const id=S.inv[i];const b=document.createElement('button');b.className='slot'+(id?' full':'');
     if(id){b.innerHTML=ICON[id](S.flash);b.onclick=()=>useItem(id)}
     inv.appendChild(b);
@@ -430,6 +487,8 @@ function giveItem(id){
 function useItem(id){
   sfx.tap();
   if(id==='glasses'){wearGlasses();return}
+  if(id==='noten'){pNoten();return}
+  if(id==='foto'){pFoto();return}
   say(ITEMNAME[id](),2600);
 }
 function wearGlasses(){
@@ -454,17 +513,22 @@ function applyAll(){
   g('g-drawer',S.drawer);g('g-robot',S.robot);g('g-koffer',S.koffer);
   g('g-pic',S.seenPic);g('g-shadow',S.seenShadow||!S.flash);
   g('g-zettel',S.seenZettel);g('g-keypad',S.seenKeypad);
+  g('g-clock',!(S.inv.includes('zeiger')&&!S.clockDone));
+  g('g-mirror',S.seenMirror);
+  g('g-glock',!(S.inv.includes('noten')&&!S.glock));
+  g('g-plant',!(S.fotoDone&&!S.gotGlasses));
+  $('#w1').classList.toggle('clock-done',S.clockDone);
   setBlur(S.worn?0:3);
   game.style.setProperty('--pblur',S.worn?'0px':'1.3px');
   game.style.setProperty('--zblur',S.worn?'0px':'9px');
   renderInv();go(S.wall,true);
 }
 function go(n,instant){
-  n=Math.max(0,Math.min(2,n));S.wall=n;
+  n=Math.max(0,Math.min(3,n));S.wall=n;
   if(instant){track.style.transition='none'}
-  track.style.transform='translateX('+(-n*33.3333)+'%)';
+  track.style.transform='translateX('+(-n*25)+'%)';
   if(instant){track.offsetHeight;track.style.transition=''}
-  $('#prev').classList.toggle('hide',n===0);$('#next').classList.toggle('hide',n===2);
+  $('#prev').classList.toggle('hide',n===0);$('#next').classList.toggle('hide',n===3);
   document.querySelectorAll('#dots i').forEach((d,i)=>d.classList.toggle('on',i===n));
   save();
 }
@@ -545,8 +609,8 @@ function pKoffer(){
         const i=+b.dataset.i;cur[i]=(cur[i]+ +b.dataset.d+10)%10;sfx.tap();draw();
         if(cur.join('')===S.shadow){
           S.koffer=true;sfx.good();closePanel();applyAll();
-          setTimeout(()=>say('Der Koffer springt auf. Darin liegt meine Brille!',4000),300);
-          giveItem('glasses');
+          setTimeout(()=>say('Der Koffer springt auf. Zwei Uhrzeiger! Und eine Uhr, die keine hat …',4400),300);
+          giveItem('zeiger');
         }
       });
     }
@@ -580,6 +644,77 @@ function pKeypad(){
     show();
   });
 }
+function pClock(){
+  if(S.clockDone){say('Die Uhr läuft rückwärts. Wie es sich im Traum gehört.');return}
+  if(!S.inv.includes('zeiger')){say('Die Uhr hat keine Zeiger mehr. Irgendwo müssen sie sein.');return}
+  let h=12,b=12;
+  openPanel('Die Uhr','<svg class="cface soft" id="cf" viewBox="0 0 200 200"></svg><div class="row" style="margin-top:12px"><button class="btn" style="margin:0" id="bh">Kleiner Zeiger</button><button class="btn" style="margin:0" id="bb">Großer Zeiger</button></div><p class="msg">Ich habe die Zeiger eingesetzt. Aber welche Zeit zeigt die Uhr an? Irgendwo steht es geschrieben.</p>',body=>{
+    const cf=body.querySelector('#cf');
+    function draw(){
+      let t='<circle cx="100" cy="100" r="96" fill="#4a3329"/><circle cx="100" cy="100" r="88" fill="#efe6c8"/>';
+      for(let n=1;n<=12;n++){const a=n*Math.PI/6;t+=`<text x="${100+Math.sin(a)*72}" y="${100-Math.cos(a)*72+6}" text-anchor="middle" font-size="18" font-weight="700" fill="#2a2018">${n}</text>`}
+      const hand=(n,L,w)=>{const a=n*Math.PI/6;return `<line x1="100" y1="100" x2="${100+Math.sin(a)*L}" y2="${100-Math.cos(a)*L}" stroke="#2a2018" stroke-width="${w}" stroke-linecap="round"/>`};
+      cf.innerHTML=t+hand(h,46,8)+hand(b,70,4)+'<circle cx="100" cy="100" r="6" fill="#c0392b"/>';
+    }
+    draw();
+    const chk=()=>{sfx.tap();draw();
+      if(h===S.th&&b===S.tb){S.clockDone=true;sfx.good();closePanel();applyAll();
+        S.inv=S.inv.filter(x=>x!=='zeiger');setTimeout(()=>say('Die Uhr klickt. Hinter dem Zifferblatt steckt ein Notenblatt!',4200),300);giveItem('noten')}};
+    body.querySelector('#bh').onclick=()=>{h=h%12+1;chk()};
+    body.querySelector('#bb').onclick=()=>{b=b%12+1;chk()};
+  });
+}
+function pMirror(){
+  S.seenMirror=true;applyAll();
+  openPanel('Der Spiegel',`<div class="mir soft" id="mt">Der kleine Zeiger steht auf ${S.th},<br>der große auf ${S.tb}.</div><button class="btn" id="mb">Spiegel davorhalten</button><p class="msg">Ein Zettel am Rahmen. Die Schrift steht verkehrt herum.</p>`,body=>{
+    body.querySelector('#mb').onclick=()=>{sfx.tap();body.querySelector('#mt').classList.toggle('ok')};
+  });
+}
+const BAR=['#e86a6a','#e8a35a','#e8d85a','#6ac47a','#6a8fe8'],FREQ=[523.25,587.33,659.25,783.99,880];
+function pNoten(){
+  openPanel('Das Notenblatt',`<div class="dots soft">${S.mel.map(i=>`<i style="background:${BAR[i]}"></i>`).join('')}</div><p class="msg">Fünf Farben in einer Reihenfolge. Von links nach rechts.</p>`);
+}
+function pGlock(){
+  if(S.glock){say('Das Glockenspiel summt leise nach.');return}
+  let buf=[];
+  openPanel('Das Glockenspiel',`<div class="bars soft" id="br">${BAR.map((c,i)=>`<button data-i="${i}" style="background:${c};height:${190-i*20}px"></button>`).join('')}</div><p class="msg" id="m">Fünf Klangstäbe. Irgendeine Melodie gehört hierher.</p>`,body=>{
+    body.querySelectorAll('#br button').forEach(b=>b.onclick=()=>{
+      const i=+b.dataset.i;tone(FREQ[i],1.4,'sine',.2);tone(FREQ[i]*2,.9,'sine',.05);
+      buf.push(i);if(buf.length>5)buf.shift();
+      if(buf.join()===S.mel.join()){
+        S.glock=true;setTimeout(()=>sfx.good(),600);closePanel();applyAll();
+        setTimeout(()=>say('Unter dem Glockenspiel klappt ein Fach auf. Ein zerrissenes Foto!',4200),900);giveItem('foto');
+      }
+    });
+  });
+}
+function pFoto(){
+  const o=S.fo;let sel=-1;
+  const piece=p=>`<svg viewBox="${(p%3)*100} ${Math.floor(p/3)*100} 100 100" preserveAspectRatio="none"><use href="#photo" width="300" height="300"/></svg>`;
+  openPanel('Das zerrissene Foto','<div class="jig soft" id="jg"></div><p class="msg" id="m"></p>',body=>{
+    const jg=body.querySelector('#jg'),m=body.querySelector('#m');
+    function draw(){
+      const done=o.every((v,i)=>v===i);
+      jg.innerHTML=o.map((p,i)=>`<button data-i="${i}" class="${i===sel?'sel':''}">${piece(p)}</button>`).join('');
+      m.textContent=done?'Ein Blumentopf mit großen Blättern. Daneben liegt etwas, das nach einer Brille aussieht. Auf der Rückseite steht: "Unter den Blättern".':'Tippe zwei Teile an, um sie zu tauschen.';
+      if(done)return;
+      jg.querySelectorAll('button').forEach(b=>b.onclick=()=>{
+        const i=+b.dataset.i;sfx.tap();
+        if(sel<0)sel=i;
+        else{[o[sel],o[i]]=[o[i],o[sel]];sel=-1;save();
+          if(o.every((v,k)=>v===k)){S.fotoDone=true;sfx.good();applyAll()}}
+        draw();
+      });
+    }
+    draw();
+  });
+}
+function pPlant(){
+  if(S.gotGlasses){say('Nur noch Erde und große Blätter.');return}
+  if(!S.fotoDone){say('Eine Pflanze mit großen Blättern. Ganz normal. Oder?');return}
+  S.gotGlasses=true;applyAll();sfx.good();
+  say('Unter den Blättern liegt meine Brille!',3800);giveItem('glasses');
+}
 function win(){
   S.won=true;save();closePanel();sfx.door();
   const e=$('#end');e.style.display='flex';
@@ -589,10 +724,11 @@ function win(){
 /* ---------- Hotspots ---------- */
 const HS={
   pic:pPic,drawer:pDrawer,robot:pRobot,shadow:pShadow,koffer:pKoffer,zettel:pZettel,keypad:pKeypad,
+  spiegel:pMirror,glock:pGlock,plant:pPlant,
   window:()=>say('Der Mond hängt viel zu tief. Träume sind großzügig mit der Physik.'),
   bed:()=>say('Mein Bett. Die Decke ist noch warm.'),
   lamp:()=>say('Die Nachttischlampe bleibt dunkel. Kein Strom im Traum.'),
-  clock:()=>say('Die Zeiger laufen rückwärts. Natürlich.'),
+  clock:pClock,
   door:()=>say('Verschlossen. Daneben ein Tastenfeld mit sechs Stellen, und ein Zettel.')
 };
 let swiped=false,sx=0,sy=0;

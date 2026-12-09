@@ -15,19 +15,22 @@ Auf dem Handy lässt sich das Spiel über "Zum Startbildschirm hinzufügen" wie 
 - Glitzernde Punkte zeigen noch ungelöste Stellen
 - Der Fortschritt wird automatisch auf dem Gerät gespeichert
 
-## Stand: Prototyp
+## Spielablauf
 
-Spielbar sind Aufwach-Intro, drei Wände und eine verkürzte Rätselkette:
+Vier Wände, eine durchgehende Rätselkette:
 
 1. Traumbild ansehen und das Symbolschloss der Nachttischschublade öffnen (Taschenlampe)
 2. Schiebepuzzle am Spielzeugroboter lösen (Batterien)
 3. Mit dem Lichtkegel das Schattenspiel am Regal lesen (3-stellige Zahl)
-4. Zahlenschloss am Koffer öffnen (Brille)
-5. Brille aufsetzen, den Zettel lesen und den Code am Tastenfeld der Tür eingeben
+4. Zahlenschloss am Koffer öffnen (Uhrzeiger)
+5. Spiegelschrift lesen und die Uhr auf die richtige Zeit stellen (Notenblatt)
+6. Die Melodie auf dem Glockenspiel nachspielen (zerrissenes Foto)
+7. Das Foto zusammensetzen und die Brille unter den Blättern der Pflanze finden
+8. Brille aufsetzen, den Zettel lesen und den Code am Tastenfeld der Tür eingeben
 
-Alle Codes werden bei jedem neuen Traum zufällig erzeugt.
+Alle Codes, Zeiten und Melodien werden bei jedem neuen Traum zufällig erzeugt.
 
-Geplant: Uhr ohne Zeiger, Spiegelschrift, Glockenspiel-Melodie, zerrissenes Foto, mehr Traumeffekte und Musik.
+Geplant: mehr Traumeffekte (Raum verändert sich), Musik, weitere Räume.
 
 ## Technik
 
