@@ -124,6 +124,11 @@ button{font:inherit;color:inherit;cursor:pointer}
 #end h1{margin:0;font-weight:300;font-size:38px;letter-spacing:2px}
 #end p{margin:0;max-width:300px;line-height:1.5}
 #end .btn{color:#2a2040;border-color:#2a204066;background:#fff8;width:220px}
+#ipaper{position:absolute;left:50%;top:38%;z-index:45;width:min(78%,300px);transform:translate(-50%,-50%) rotate(-3deg) scale(.92);opacity:0;pointer-events:none;
+  padding:30px 8px;background:#efe6c8;color:#2a2218;border-radius:4px;text-align:center;box-shadow:0 10px 40px #000c,0 0 60px #f4d77a33;
+  font:700 36px ui-monospace,Menlo,Consolas,monospace;letter-spacing:3px;white-space:nowrap;transition:opacity 1.4s,transform 1.4s}
+#ipaper.show{opacity:1;transform:translate(-50%,-50%) rotate(-3deg) scale(1)}
+#ipaper span{display:inline-block;filter:blur(9px)}
 #flash{position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none;z-index:40;transition:opacity 1.6s}
 #flash.on{opacity:.85;transition:opacity .15s}
 </style>
@@ -324,6 +329,7 @@ button{font:inherit;color:inherit;cursor:pointer}
   <div id="flash"></div>
 
   <div id="panel"><div class="card"><button class="x" id="px">✕</button><div id="pbody"></div></div></div>
+  <div id="ipaper"><span></span></div>
   <div id="lids"><div class="lid top"></div><div class="lid bot"></div></div>
   <div id="end"><h1>Wörns erwacht</h1><p>Die Tür schwingt auf, und das Licht dahinter verschluckt den Traum. Alles ist scharf, alles ist klar.</p><p style="opacity:.6;font-size:13px">Ende des Prototyps – weitere Rätsel folgen.</p><button class="btn" id="again">Nochmal träumen</button></div>
   <div id="title">
@@ -615,18 +621,25 @@ async function intro(){
   setLids(0);setBlur(20);
   await sleep(1100);
   const seq=[[.12,'… wo bin ich?',16],[.3,'Alles ist so verschwommen.',11],[.55,'Das ist mein Zimmer. Glaube ich.',7]];
+  const ip=$('#ipaper');ip.firstChild.textContent=S.code.split('').join(' ');ip.classList.remove('show');
+  let n=0;
   for(const [o,t,b] of seq){
-    setLids(o);setBlur(b);say(t,2400);tone(180+o*200,1.2,'sine',.06);await sleep(1500);
+    setLids(o);setBlur(b);say(t,2400);tone(180+o*200,1.2,'sine',.06);
+    if(n===1)ip.classList.add('show');
+    n++;await sleep(1500);
     setLids(0);await sleep(750);
   }
   setLids(1);setBlur(3);
-  await sleep(1000);
+  say('Ein Zettel mit sechs Zahlen. Ich kann sie nicht lesen …',3600);
+  await sleep(2600);ip.classList.remove('show');
+  await sleep(1200);
   lids.style.transition='opacity .6s';lids.style.opacity=0;
   await sleep(600);lids.style.display='none';
   introRunning=false;
   say('Ich muss hier raus. Die Tür … der Zettel … aber ich kann nichts erkennen.',5200);
 }
 $('#lids').addEventListener('pointerdown',()=>{skip=true});
+$('#ipaper').addEventListener('pointerdown',()=>{skip=true});
 
 /* ---------- Start / Menü ---------- */
 function particles(){
