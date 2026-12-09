@@ -119,6 +119,10 @@ button{font:inherit;color:inherit;cursor:pointer}
 #title p{margin:0;color:#b9aee0;font-size:15px;line-height:1.5;max-width:300px}
 #title .btn{width:220px;margin:6px 0 0}
 .thint,#thint{font-size:14px!important;color:#f4d77a!important;animation:pulse 2.4s ease-in-out infinite;transition:opacity 1s}
+#tmusic{position:absolute!important;top:calc(env(safe-area-inset-top) + 16px);right:16px;width:58px;height:58px;border-radius:50%;border:1px solid #6b58b8;background:rgba(30,20,64,.7);color:#f4efe0;display:flex;align-items:center;justify-content:center;padding:0;box-shadow:0 0 18px #6a4fd055}
+#tmusic .slash{display:none}
+#tmusic.off .slash{display:inline}
+#tmusic.off{color:#b9aee0;animation:pulse 2.4s ease-in-out infinite}
 #thint.gone{opacity:0;animation:none}
 @keyframes pulse{50%{opacity:.35}}
 .moonwrap{position:relative;margin-bottom:8px;transform-origin:50% -340px;animation:swing 7s ease-in-out infinite;filter:drop-shadow(0 0 22px #e8d9a066)}
@@ -418,6 +422,7 @@ button{font:inherit;color:inherit;cursor:pointer}
   <div id="end"><h1>Wörns erwacht</h1><p>Die Tür schwingt auf, und das Licht dahinter verschluckt den Traum. Alles ist scharf, alles ist klar.</p><p style="opacity:.6;font-size:13px">Danke fürs Spielen! Weitere Räume sind in Arbeit.</p><button class="btn" id="again">Nochmal träumen</button></div>
   <div id="title">
     <div id="tstars"></div>
+    <button id="tmusic" class="off" aria-label="Spieluhr ein oder aus"><svg viewBox="0 0 32 32" width="34" height="34"><g fill="currentColor"><ellipse cx="9" cy="24" rx="4.5" ry="3.6"/><ellipse cx="23" cy="21" rx="4.5" ry="3.6"/><path d="M12 24V8l14-3v16h-2.4V9.6L14.4 11.4V24z"/></g><g class="slash"><path d="M4 4 28 28" stroke="#150e2c" stroke-width="7" stroke-linecap="round"/><path d="M4 4 28 28" stroke="#f4d77a" stroke-width="3" stroke-linecap="round"/></g></svg></button>
     <div class="moonwrap"><svg viewBox="0 0 160 180" width="150" height="169" aria-hidden="true">
       <defs><radialGradient id="mg" cx=".3" cy=".4" r=".9"><stop offset="0" stop-color="#fffbe6"/><stop offset="1" stop-color="#e3d395"/></radialGradient></defs>
       <path d="M95 20A70 70 0 1 0 95 160A100 100 0 0 1 95 20Z" fill="url(#mg)"/>
@@ -435,7 +440,6 @@ button{font:inherit;color:inherit;cursor:pointer}
     <h1><b>Wörns</b> Dream</h1>
     <p>Ein Traum, ein Zimmer, ein Zettel, den du nicht lesen kannst. Finde, was dir fehlt.</p>
     <button class="btn" id="go">Traum beginnen</button>
-    <p id="thint">♪ Tippe irgendwo, dann beginnt die Spieluhr zu spielen</p>
     <p style="font-size:12px;opacity:.6">Mit Ton spielen. Im Spiel: wischen zum Umschauen, tippen zum Untersuchen.</p>
   </div>
 </div>
@@ -937,11 +941,12 @@ function startTitleLullaby(){
   if(AC.state==='running')loop();else AC.resume().then(loop,loop);
 }
 function stopTitleLullaby(){lullOn=false;clearTimeout(lullTimer);stopLullaby()}
-const titleTap=e=>{if(e.target.closest('#go'))return;startTitleLullaby()};
-$('#title').addEventListener('click',titleTap);
-$('#title').addEventListener('touchend',titleTap,{passive:true});
+$('#tmusic').addEventListener('click',()=>{
+  if(lullOn){stopTitleLullaby();$('#tmusic').classList.add('off')}
+  else{startTitleLullaby();$('#tmusic').classList.remove('off')}
+});
 function begin(cont){
-  stopTitleLullaby();startAudio();
+  stopTitleLullaby();$('#tmusic').classList.add('off');startAudio();
   $('#title').style.display='none';
   resetEnding();
   if(cont&&load()){S=load();applyAll();say('Du träumst weiter …',2400)}
