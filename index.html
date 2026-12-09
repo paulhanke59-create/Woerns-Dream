@@ -290,10 +290,13 @@ button{font:inherit;color:inherit;cursor:pointer}
             <g stroke="#e8c070" stroke-width="3" fill="none"><circle cx="48" cy="40" r="9"/><circle cx="78" cy="40" r="9"/><path d="M57 38q4-3 12 0"/></g>
           </g>
         </g>
+        <g id="noteShelf"><path d="M136 366 190 366 197 356 143 356Z" fill="#efe6c8"/><path d="M136 366 190 366 190 369 136 369Z" fill="#b8ad8a"/><g stroke="#6a5f4a" stroke-width="1.4"><path d="M150 360 186 360M147 363 182 363" /></g></g>
+        <circle class="glint" id="g-note" cx="166" cy="352" r="5"/>
         <circle class="glint" id="g-clock" cx="180" cy="104" r="5"/>
         <circle class="glint" id="g-shadow" cx="180" cy="224" r="5"/>
         <circle class="glint" id="g-robot" cx="82" cy="330" r="5"/>
         <circle class="glint" id="g-koffer" cx="266" cy="490" r="5"/>
+        <rect class="hs" data-hs="notiz" x="128" y="338" width="76" height="34"/>
         <rect class="hs" data-hs="clock" x="124" y="48" width="112" height="112"/>
         <rect class="hs" data-hs="shadow" x="24" y="196" width="312" height="72"/>
         <rect class="hs" data-hs="robot" x="46" y="288" width="82" height="82"/>
@@ -314,7 +317,7 @@ button{font:inherit;color:inherit;cursor:pointer}
           <circle cx="34" cy="-26" r="14" fill="#fff6d5" opacity=".4"/>
           <circle cx="-24" cy="40" r="3" fill="#fff" opacity=".5"/>
         </g>
-        <g transform="translate(198 286) rotate(9)"><rect width="56" height="40" fill="#efe6c8"/><circle cx="28" cy="4" r="3" fill="#c0392b"/><g fill="#6a5f4a"><rect x="7" y="14" width="40" height="3"/><rect x="7" y="21" width="30" height="3"/><rect x="7" y="28" width="38" height="3"/></g></g>
+        
         <g transform="translate(156 396)">
           <rect x="4" y="12" width="8" height="40" fill="#3a261f"/><rect x="138" y="12" width="8" height="40" fill="#3a261f"/>
           <rect width="150" height="14" rx="3" fill="url(#wood)"/>
@@ -413,7 +416,7 @@ function newState(){
   const mel=[];for(let i=0;i<5;i++){let n;do{n=rnd(5)}while(i&&n===mel[i-1]);mel.push(n)}
   let fo;do{fo=[0,1,2,3,4,5,6,7,8].sort(()=>Math.random()-.5)}while(fo.every((v,i)=>v===i));
   return {sym,shadow:String(100+rnd(900)),code,wall:3,inv:[],drawer:false,robot:false,flash:false,koffer:false,worn:false,won:false,
-    th,tb,mel,fo,clockDone:false,glock:false,fotoDone:false,gotGlasses:false,seenMirror:false};
+    th,tb,mel,fo,clockDone:false,glock:false,fotoDone:false,gotGlasses:false,seenMirror:false,seenNote:false};
 }
 function save(){try{localStorage.setItem(SAVE,JSON.stringify(S))}catch(e){}}
 function load(){try{const j=localStorage.getItem(SAVE);if(!j)return null;const s=JSON.parse(j);return(s&&s.code&&!s.won)?s:null}catch(e){return null}}
@@ -518,7 +521,7 @@ function applyAll(){
   g('g-pic',S.seenPic);g('g-shadow',S.seenShadow||!S.flash);
   g('g-zettel',S.seenZettel);g('g-keypad',S.seenKeypad);
   g('g-clock',!(S.inv.includes('zeiger')&&!S.clockDone));
-  g('g-mirror',S.seenMirror);
+  g('g-mirror',!(S.seenNote&&!S.seenMirror));g('g-note',S.seenNote);
   g('g-glock',!(S.inv.includes('noten')&&!S.glock));
   g('g-plant',!(S.fotoDone&&!S.gotGlasses));
   $('#w1').classList.toggle('clock-done',S.clockDone);
@@ -692,9 +695,14 @@ function pClock(){
     body.querySelector('#bb').onclick=()=>{b=b%12+1;chk()};
   });
 }
+function pNotiz(){
+  S.seenNote=true;applyAll();
+  openPanel('Ein Zettel im Regal',`<div class="mir soft">Der kleine Zeiger steht auf ${S.th},<br>der große auf ${S.tb}.</div><p class="msg">Die Schrift steht verkehrt herum, ich kann sie kaum lesen. Ein Spiegel könnte helfen … an der Nachbarwand hängt einer.</p>`);
+}
 function pMirror(){
+  if(!S.seenNote){say('Ein schöner alter Spiegel. Mein Spiegelbild ist nur ein unscharfer Fleck.');return}
   S.seenMirror=true;applyAll();
-  openPanel('Der Spiegel',`<div class="mir soft" id="mt">Der kleine Zeiger steht auf ${S.th},<br>der große auf ${S.tb}.</div><button class="btn" id="mb">Spiegel davorhalten</button><p class="msg">Ein Zettel am Rahmen. Die Schrift steht verkehrt herum.</p>`,body=>{
+  openPanel('Der Spiegel',`<div class="mir soft" id="mt">Der kleine Zeiger steht auf ${S.th},<br>der große auf ${S.tb}.</div><button class="btn" id="mb">Zettel vor den Spiegel halten</button><p class="msg">Ich habe den Zettel aus dem Regal dabei. Im Spiegel müsste die Schrift lesbar werden.</p>`,body=>{
     body.querySelector('#mb').onclick=()=>{sfx.tap();body.querySelector('#mt').classList.toggle('ok')};
   });
 }
@@ -751,7 +759,7 @@ function win(){
 /* ---------- Hotspots ---------- */
 const HS={
   pic:pPic,drawer:pDrawer,robot:pRobot,shadow:pShadow,koffer:pKoffer,zettel:pZettel,keypad:pKeypad,
-  spiegel:pMirror,glock:pGlock,plant:pPlant,
+  spiegel:pMirror,notiz:pNotiz,glock:pGlock,plant:pPlant,
   window:()=>say('Der Mond hängt viel zu tief. Träume sind großzügig mit der Physik.'),
   bed:()=>say('Mein Bett. Die Decke ist noch warm.'),
   lamp:()=>say('Die Nachttischlampe bleibt dunkel. Kein Strom im Traum.'),
