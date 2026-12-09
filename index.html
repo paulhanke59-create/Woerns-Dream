@@ -133,6 +133,8 @@ button{font:inherit;color:inherit;cursor:pointer}
 #ipaper span{display:inline-block;filter:blur(9px)}
 .mir{padding:22px 14px;background:#efe6c8;color:#2a2218;border-radius:4px;text-align:center;font:600 21px/1.5 Georgia,serif;transition:transform .8s;transform:scaleX(-1)}
 .mir.ok{transform:none}
+.dev{position:absolute;top:10px;right:54px;height:36px;padding:0 12px;border-radius:18px;border:1px solid #e8c070;background:#3a2c14;color:#f4d77a;font-size:14px;display:flex;align-items:center;gap:6px}
+.sw.all .lit{-webkit-mask-image:none;mask-image:none}
 .bar{border:0;border-radius:8px;width:100%}
 .bars{display:flex;gap:8px;align-items:flex-end;justify-content:center;height:190px}
 .bars button{width:52px;border:0;border-radius:10px;box-shadow:inset 0 3px 0 #ffffff55,0 4px 10px #0008}
@@ -399,6 +401,8 @@ const $=s=>document.querySelector(s);
 const game=$('#game'), track=$('#track');
 const SAVE='woerns-dream-v2';
 let S=null, skip=false, introRunning=false;
+const DEV=true; // Entwurfsmodus: zeigt in jedem Rätsel einen Schlüssel zum sofortigen Lösen. Vor der Veröffentlichung auf false setzen.
+let devSolve=null;
 const rnd=n=>Math.floor(Math.random()*n);
 
 /* ---------- Zustand ---------- */
@@ -408,7 +412,7 @@ function newState(){
   let th=1+rnd(12),tb=1+rnd(12);if(th===12&&tb===12)tb=5;
   const mel=[];for(let i=0;i<5;i++){let n;do{n=rnd(5)}while(i&&n===mel[i-1]);mel.push(n)}
   let fo;do{fo=[0,1,2,3,4,5,6,7,8].sort(()=>Math.random()-.5)}while(fo.every((v,i)=>v===i));
-  return {sym,shadow:String(100+rnd(900)),code,wall:0,inv:[],drawer:false,robot:false,flash:false,koffer:false,worn:false,won:false,
+  return {sym,shadow:String(100+rnd(900)),code,wall:3,inv:[],drawer:false,robot:false,flash:false,koffer:false,worn:false,won:false,
     th,tb,mel,fo,clockDone:false,glock:false,fotoDone:false,gotGlasses:false,seenMirror:false};
 }
 function save(){try{localStorage.setItem(SAVE,JSON.stringify(S))}catch(e){}}
@@ -537,6 +541,8 @@ function go(n,instant){
 function openPanel(title,html,init){
   $('#pbody').innerHTML='<h2>'+title+'</h2>'+html;
   $('#panel').style.display='flex';
+  const sv=devSolve;devSolve=null;
+  if(DEV&&sv){$('#pbody').insertAdjacentHTML('afterbegin','<button class="dev" id="dk">'+symSvg(3,18)+' Lösen</button>');$('#dk').onclick=()=>{sfx.tap();sv()}}
   if(init)init($('#pbody'));
 }
 function closePanel(){$('#panel').style.display='none';$('#pbody').innerHTML=''}
@@ -547,20 +553,46 @@ function pPic(){
   S.seenPic=true;applyAll();
   openPanel('Das Traumbild',`<div class="frame soft">${S.sym.map(i=>symSvg(i,52)).join('')}</div><p class="msg">Drei Zeichen in einer festen Reihenfolge, von links nach rechts. Ob sie zu einem Schloss passen? Die Schublade am Nachttisch hat eines …</p>`);
 }
+function solveDrawer(){
+  S.drawer=true;sfx.good();closePanel();applyAll();
+  setTimeout(()=>say('Klick! Die Schublade öffnet sich … darin liegt meine Taschenlampe. Aber die Batterien fehlen. Wo finde ich welche? Vielleicht bei etwas, das sich bewegen könnte …',6500),300);
+  giveItem('lamp');
+}
+function solveRobot(){
+  S.robot=true;sfx.good();closePanel();applyAll();
+  setTimeout(()=>say('Die Brustplatte klappt auf – zwei Batterien! Die passen bestimmt in meine Taschenlampe.',4500),300);giveItem('batt');
+}
+function solveKoffer(){
+  S.koffer=true;sfx.good();closePanel();applyAll();
+  setTimeout(()=>say('Das Schloss klickt, der Koffer springt auf. Darin liegen zwei Uhrzeiger! Die Uhr an der Wand hat doch keine mehr …',5500),300);
+  giveItem('zeiger');
+}
+function solveClock(){
+  S.clockDone=true;sfx.good();closePanel();applyAll();
+  S.inv=S.inv.filter(x=>x!=='zeiger');
+  setTimeout(()=>say('Die Uhr klickt leise. Hinter dem Zifferblatt steckt ein Notenblatt mit fünf Farben! Das erinnert mich an das bunte Instrument auf dem Tisch.',6500),300);giveItem('noten');
+}
+function solveGlock(){
+  S.glock=true;setTimeout(()=>sfx.good(),600);closePanel();applyAll();
+  setTimeout(()=>say('Die Melodie klingt nach, und unter dem Glockenspiel klappt ein Fach auf. Darin liegt ein zerrissenes Foto. Ich muss die Teile wieder ordnen.',6500),900);giveItem('foto');
+}
+function solveFoto(close){
+  S.fo=S.fo.map((v,i)=>i);S.fotoDone=true;save();sfx.good();if(close)closePanel();applyAll();
+  setTimeout(()=>say('Das Foto ist wieder ganz! Ein Blumentopf … so einer steht bei der Tür. Dort unter den Blättern sollte ich nachsehen.',6500),400);
+}
+function solveShadow(){const sw=document.querySelector('#sw');if(sw)sw.classList.add('all')}
 function pDrawer(){
   if(S.drawer){say('Die Schublade ist leer. Nur Staub und Erinnerungen.');return}
   const cur=[3,3,3].map((v,i)=>v);
   const html=`<div class="row soft" id="lk"></div><p class="msg" id="m">Das Schloss hat drei drehbare Zeichen. Tippe auf ein Zeichen, um es zu wechseln.</p>`;
-  openPanel('Die Schublade',html,body=>{
+  devSolve=solveDrawer;openPanel('Die Schublade',html,body=>{
     const lk=body.querySelector('#lk');
     function draw(){
       lk.innerHTML=cur.map((v,i)=>`<button class="sbtn" data-i="${i}">${symSvg(v,56)}</button>`).join('');
       lk.querySelectorAll('button').forEach(b=>b.onclick=()=>{
         const i=+b.dataset.i;cur[i]=(cur[i]+1)%4;sfx.tap();draw();
         if(cur.every((v,k)=>v===S.sym[k])){
-          S.drawer=true;sfx.good();closePanel();applyAll();
-          setTimeout(()=>say('Klick! Die Schublade öffnet sich … darin liegt meine Taschenlampe. Aber die Batterien fehlen. Wo finde ich welche? Vielleicht bei etwas, das sich bewegen könnte …',6500),300);
-          giveItem('lamp');
+          solveDrawer();
         }
       });
     }
@@ -573,15 +605,14 @@ function pRobot(){
   let t=[1,2,3,4,5,6,7,8,0],e=8,last=-1;
   const solved=()=>t.every((v,i)=>v===(i+1)%9);
   do{for(let k=0;k<90;k++){const c=nb(e).filter(n=>n!==last);const n=c[rnd(c.length)];[t[e],t[n]]=[t[n],t[e]];last=e;e=n}}while(solved());
-  openPanel('Der Spielzeugroboter','<div class="grid soft" id="gr"></div><p class="msg">Seine Brustplatte klemmt. Schiebe die Plättchen in die richtige Reihenfolge, 1 bis 8.</p>',body=>{
+  devSolve=solveRobot;openPanel('Der Spielzeugroboter','<div class="grid soft" id="gr"></div><p class="msg">Seine Brustplatte klemmt. Schiebe die Plättchen in die richtige Reihenfolge, 1 bis 8.</p>',body=>{
     const gr=body.querySelector('#gr');
     function draw(){
       gr.innerHTML=t.map((v,i)=>`<button class="tile${v?'':' e'}" data-i="${i}">${v||''}</button>`).join('');
       gr.querySelectorAll('button').forEach(b=>b.onclick=()=>{
         const i=+b.dataset.i;
         if(nb(i).includes(e)){[t[i],t[e]]=[t[e],t[i]];e=i;sfx.step();draw();
-          if(solved()){S.robot=true;sfx.good();closePanel();applyAll();
-            setTimeout(()=>say('Die Brustplatte klappt auf – zwei Batterien! Die passen bestimmt in meine Taschenlampe.',4500),300);giveItem('batt');}}
+          if(solved())solveRobot();}
       });
     }
     draw();
@@ -591,7 +622,7 @@ function pShadow(){
   if(!S.flash){say('Zu dunkel, um zwischen den Figuren etwas zu erkennen. Ich bräuchte Licht.');return}
   S.seenShadow=true;applyAll();
   const d=S.shadow.split('');
-  openPanel('Schattenspiel',`<div class="sw" id="sw"><div class="lit"><span class="dg" style="left:7%;top:12%">${d[0]}</span><span class="dg" style="left:40%;top:48%">${d[1]}</span><span class="dg" style="left:72%;top:10%">${d[2]}</span></div></div><p class="msg">Zieh den Lichtkegel über die Wand. Drei Ziffern, von links nach rechts. Ein Zahlenschloss habe ich irgendwo gesehen … ein Koffer?</p>`,body=>{
+  devSolve=solveShadow;openPanel('Schattenspiel',`<div class="sw" id="sw"><div class="lit"><span class="dg" style="left:7%;top:12%">${d[0]}</span><span class="dg" style="left:40%;top:48%">${d[1]}</span><span class="dg" style="left:72%;top:10%">${d[2]}</span></div></div><p class="msg">Zieh den Lichtkegel über die Wand. Drei Ziffern, von links nach rechts. Ein Zahlenschloss habe ich irgendwo gesehen … ein Koffer?</p>`,body=>{
     const sw=body.querySelector('#sw');
     const mv=e=>{const r=sw.getBoundingClientRect();sw.style.setProperty('--x',(e.clientX-r.left)+'px');sw.style.setProperty('--y',(e.clientY-r.top)+'px')};
     sw.addEventListener('pointerdown',e=>{mv(e);sw.setPointerCapture(e.pointerId)});
@@ -601,16 +632,14 @@ function pShadow(){
 function pKoffer(){
   if(S.koffer){say('Der Koffer ist leer.');return}
   const cur=[0,0,0];
-  openPanel('Der Koffer',`<div class="row" id="dl"></div><p class="msg" id="m">Ein Zahlenschloss mit drei Stellen. Irgendwo habe ich eine passende Zahl gesehen.</p>`,body=>{
+  devSolve=solveKoffer;openPanel('Der Koffer',`<div class="row" id="dl"></div><p class="msg" id="m">Ein Zahlenschloss mit drei Stellen. Irgendwo habe ich eine passende Zahl gesehen.</p>`,body=>{
     const dl=body.querySelector('#dl');
     function draw(){
       dl.innerHTML=cur.map((v,i)=>`<div class="dial"><button data-i="${i}" data-d="1">▲</button><b>${v}</b><button data-i="${i}" data-d="-1">▼</button></div>`).join('');
       dl.querySelectorAll('button').forEach(b=>b.onclick=()=>{
         const i=+b.dataset.i;cur[i]=(cur[i]+ +b.dataset.d+10)%10;sfx.tap();draw();
         if(cur.join('')===S.shadow){
-          S.koffer=true;sfx.good();closePanel();applyAll();
-          setTimeout(()=>say('Das Schloss klickt, der Koffer springt auf. Darin liegen zwei Uhrzeiger! Die Uhr an der Wand hat doch keine mehr …',5500),300);
-          giveItem('zeiger');
+          solveKoffer();
         }
       });
     }
@@ -625,7 +654,7 @@ function pZettel(){
 function pKeypad(){
   S.seenKeypad=true;applyAll();
   let buf='';
-  openPanel('Das Tastenfeld',`<div class="disp" id="ds"></div><div class="keys" id="ky"></div><p class="msg" id="m">Sechs Stellen.</p>`,body=>{
+  devSolve=win;openPanel('Das Tastenfeld',`<div class="disp" id="ds"></div><div class="keys" id="ky"></div><p class="msg" id="m">Sechs Stellen.</p>`,body=>{
     const ds=body.querySelector('#ds'),ky=body.querySelector('#ky');
     const show=()=>{ds.textContent=(buf+'------').slice(0,6)};
     const keys=['1','2','3','4','5','6','7','8','9','C','0','OK'];
@@ -648,7 +677,7 @@ function pClock(){
   if(S.clockDone){say('Die Uhr läuft rückwärts. Wie es sich im Traum gehört.');return}
   if(!S.inv.includes('zeiger')){say('Die Uhr hat keine Zeiger mehr. Irgendwo müssen sie sein. Vielleicht in etwas, das man verschließen kann?');return}
   let h=12,b=12;
-  openPanel('Die Uhr','<svg class="cface soft" id="cf" viewBox="0 0 200 200"></svg><div class="row" style="margin-top:12px"><button class="btn" style="margin:0" id="bh">Kleiner Zeiger</button><button class="btn" style="margin:0" id="bb">Großer Zeiger</button></div><p class="msg">Ich habe die Zeiger eingesetzt. Aber welche Zeit zeigt die Uhr an? Irgendwo steht es geschrieben.</p>',body=>{
+  devSolve=solveClock;openPanel('Die Uhr','<svg class="cface soft" id="cf" viewBox="0 0 200 200"></svg><div class="row" style="margin-top:12px"><button class="btn" style="margin:0" id="bh">Kleiner Zeiger</button><button class="btn" style="margin:0" id="bb">Großer Zeiger</button></div><p class="msg">Ich habe die Zeiger eingesetzt. Aber welche Zeit zeigt die Uhr an? Irgendwo steht es geschrieben.</p>',body=>{
     const cf=body.querySelector('#cf');
     function draw(){
       let t='<circle cx="100" cy="100" r="96" fill="#4a3329"/><circle cx="100" cy="100" r="88" fill="#efe6c8"/>';
@@ -658,8 +687,7 @@ function pClock(){
     }
     draw();
     const chk=()=>{sfx.tap();draw();
-      if(h===S.th&&b===S.tb){S.clockDone=true;sfx.good();closePanel();applyAll();
-        S.inv=S.inv.filter(x=>x!=='zeiger');setTimeout(()=>say('Die Uhr klickt leise. Hinter dem Zifferblatt steckt ein Notenblatt mit fünf Farben! Das erinnert mich an das bunte Instrument auf dem Tisch.',6500),300);giveItem('noten')}};
+      if(h===S.th&&b===S.tb)solveClock()};
     body.querySelector('#bh').onclick=()=>{h=h%12+1;chk()};
     body.querySelector('#bb').onclick=()=>{b=b%12+1;chk()};
   });
@@ -677,13 +705,12 @@ function pNoten(){
 function pGlock(){
   if(S.glock){say('Das Glockenspiel summt leise nach.');return}
   let buf=[];
-  openPanel('Das Glockenspiel',`<div class="bars soft" id="br">${BAR.map((c,i)=>`<button data-i="${i}" style="background:${c};height:${190-i*20}px"></button>`).join('')}</div><p class="msg" id="m">Fünf Klangstäbe. Irgendeine Melodie gehört hierher.</p>`,body=>{
+  devSolve=solveGlock;openPanel('Das Glockenspiel',`<div class="bars soft" id="br">${BAR.map((c,i)=>`<button data-i="${i}" style="background:${c};height:${190-i*20}px"></button>`).join('')}</div><p class="msg" id="m">Fünf Klangstäbe. Irgendeine Melodie gehört hierher.</p>`,body=>{
     body.querySelectorAll('#br button').forEach(b=>b.onclick=()=>{
       const i=+b.dataset.i;tone(FREQ[i],1.4,'sine',.2);tone(FREQ[i]*2,.9,'sine',.05);
       buf.push(i);if(buf.length>5)buf.shift();
       if(buf.join()===S.mel.join()){
-        S.glock=true;setTimeout(()=>sfx.good(),600);closePanel();applyAll();
-        setTimeout(()=>say('Die Melodie klingt nach, und unter dem Glockenspiel klappt ein Fach auf. Darin liegt ein zerrissenes Foto. Ich muss die Teile wieder ordnen.',6500),900);giveItem('foto');
+        solveGlock();
       }
     });
   });
@@ -691,7 +718,7 @@ function pGlock(){
 function pFoto(){
   const o=S.fo;let sel=-1;
   const piece=p=>`<svg viewBox="${(p%3)*100} ${Math.floor(p/3)*100} 100 100" preserveAspectRatio="none"><use href="#photo" width="300" height="300"/></svg>`;
-  openPanel('Das zerrissene Foto','<div class="jig soft" id="jg"></div><p class="msg" id="m"></p>',body=>{
+  devSolve=()=>solveFoto(true);openPanel('Das zerrissene Foto','<div class="jig soft" id="jg"></div><p class="msg" id="m"></p>',body=>{
     const jg=body.querySelector('#jg'),m=body.querySelector('#m');
     function draw(){
       const done=o.every((v,i)=>v===i);
@@ -702,7 +729,7 @@ function pFoto(){
         const i=+b.dataset.i;sfx.tap();
         if(sel<0)sel=i;
         else{[o[sel],o[i]]=[o[i],o[sel]];sel=-1;save();
-          if(o.every((v,k)=>v===k)){S.fotoDone=true;sfx.good();applyAll();setTimeout(()=>say('Das Foto ist wieder ganz! Ein Blumentopf … so einer steht bei der Tür. Dort unter den Blättern sollte ich nachsehen.',6500),400)}}
+          if(o.every((v,k)=>v===k))solveFoto(false)}
         draw();
       });
     }
