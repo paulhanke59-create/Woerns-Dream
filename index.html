@@ -146,6 +146,15 @@ button{font:inherit;color:inherit;cursor:pointer}
 .jig button.sel{border-color:#f4d77a}
 .jig svg{width:100%;height:100%;display:block}
 .cface{display:block;margin:0 auto;width:min(100%,260px)}
+#doorG{transform-box:fill-box;transform-origin:left center;transition:transform 2.8s cubic-bezier(.5,0,.8,.4)}
+.door-open #doorG{transform:scaleX(.07)}
+#doorLight{opacity:0;transition:opacity .8s}
+.door-open #doorLight{opacity:1}
+#glare{position:absolute;inset:0;z-index:40;pointer-events:none;opacity:0;transform:scale(.3);
+  background:radial-gradient(circle at 50% 42%,#fff 0,#fffbe0 25%,rgba(255,244,190,0) 62%);transition:opacity 4s ease-in,transform 4.6s ease-in}
+#glare.on{opacity:1;transform:scale(4)}
+#game.ending #stage{filter:blur(var(--blur)) brightness(1.7);pointer-events:none}
+#game.ending .nav,#game.ending #inv,#game.ending #hud,#game.ending #dots{opacity:0;pointer-events:none;transition:opacity 1s}
 #flash{position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none;z-index:40;transition:opacity 1.6s}
 #flash.on{opacity:.85;transition:opacity .15s}
 </style>
@@ -163,6 +172,7 @@ button{font:inherit;color:inherit;cursor:pointer}
   <radialGradient id="doorlight" cx=".5" cy="0" r="1"><stop offset="0" stop-color="#fff2b8" stop-opacity=".7"/><stop offset="1" stop-color="#fff2b8" stop-opacity="0"/></radialGradient>
   <linearGradient id="mirg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#9ec0ea"/><stop offset="1" stop-color="#2b3f78"/></linearGradient>
   <symbol id="photo" viewBox="0 0 300 300"><rect width="300" height="300" fill="#d9c08f"/><rect width="300" height="170" fill="#e8d6a8"/><circle cx="248" cy="52" r="26" fill="#f6e08a"/><ellipse cx="62" cy="62" rx="36" ry="14" fill="#fff8e0"/><ellipse cx="84" cy="54" rx="24" ry="12" fill="#fff8e0"/><path d="M116 170 150 118 184 170Z" fill="#a8784f"/><rect x="124" y="150" width="52" height="20" fill="#c99a6a"/><rect y="170" width="300" height="130" fill="#8c6a45"/><path d="M104 196H196L186 288H114Z" fill="#a85a3a"/><rect x="98" y="184" width="104" height="16" rx="4" fill="#c06a46"/><g fill="#4f9a58"><path d="M150 188Q96 132 108 76 150 116 150 188Z"/><path d="M150 188Q204 122 198 70 158 118 150 188Z"/><path d="M150 188Q138 120 152 56 170 120 150 188Z"/></g><g fill="#e86a8a"><circle cx="40" cy="244" r="9"/><circle cx="64" cy="266" r="9"/><circle cx="30" cy="278" r="9"/></g><g fill="none" stroke="#2a2018" stroke-width="3.5"><circle cx="232" cy="262" r="11"/><circle cx="258" cy="262" r="11"/><path d="M243 260q4-3 4 0"/></g></symbol>
+  <radialGradient id="lightg" cx=".5" cy=".5" r=".7"><stop offset="0" stop-color="#ffffff"/><stop offset=".6" stop-color="#fff6c8"/><stop offset="1" stop-color="#ffe08a"/></radialGradient>
   <pattern id="pat" width="40" height="40" patternUnits="userSpaceOnUse">
     <rect width="40" height="40" fill="none"/><path d="M20 0V40" stroke="#ffffff" stroke-opacity=".035" stroke-width="2"/>
     <circle cx="10" cy="12" r="1.6" fill="#fff" fill-opacity=".09"/><circle cx="30" cy="30" r="2.2" fill="#fff" fill-opacity=".07"/>
@@ -341,14 +351,15 @@ button{font:inherit;color:inherit;cursor:pointer}
         <rect y="432" width="360" height="12" fill="#1c1433"/>
         <ellipse cx="170" cy="446" rx="130" ry="40" fill="url(#doorlight)"/>
         <rect x="64" y="64" width="212" height="378" rx="6" fill="#1e1530"/>
-        <rect x="72" y="72" width="196" height="368" fill="url(#doorg)"/>
+        <rect id="doorLight" x="72" y="72" width="196" height="368" fill="url(#lightg)"/>
+        <g id="doorG"><rect x="72" y="72" width="196" height="368" fill="url(#doorg)"/>
         <g fill="#6a56a8" opacity=".75">
           <rect x="88" y="92" width="72" height="140" rx="3"/><rect x="180" y="92" width="72" height="140" rx="3"/>
           <rect x="88" y="252" width="72" height="168" rx="3"/><rect x="180" y="252" width="72" height="168" rx="3"/>
         </g>
         <g fill="none" stroke="#2c2150" stroke-width="3"><rect x="88" y="92" width="72" height="140" rx="3"/><rect x="180" y="92" width="72" height="140" rx="3"/><rect x="88" y="252" width="72" height="168" rx="3"/><rect x="180" y="252" width="72" height="168" rx="3"/></g>
         <circle cx="250" cy="250" r="9" fill="#e8c070"/><rect x="236" y="247" width="22" height="6" rx="3" fill="#e8c070"/>
-        <rect x="76" y="436" width="188" height="5" fill="#fff4c0" opacity=".9"/>
+        <rect x="76" y="436" width="188" height="5" fill="#fff4c0" opacity=".9"/></g>
         <!-- Tastenfeld -->
         <g transform="translate(294 236)">
           <rect width="52" height="86" rx="7" fill="#1a1428" stroke="#5a4a9a" stroke-width="2"/>
@@ -382,6 +393,7 @@ button{font:inherit;color:inherit;cursor:pointer}
   <div id="say"></div>
   <div id="inv"></div>
   <div id="flash"></div>
+  <div id="glare"></div>
 
   <div id="panel"><div class="card"><button class="x" id="px">✕</button><div id="pbody"></div></div></div>
   <div id="ipaper"><span></span></div>
@@ -453,6 +465,7 @@ const sfx={
   good(){[523,659,784,1046].forEach((f,i)=>tone(f,.5,'sine',.1,i*.1))},
   bad(){tone(120,.3,'sawtooth',.08);tone(90,.35,'sawtooth',.07,.05)},
   door(){[130,98,82].forEach((f,i)=>tone(f,1.6,'sine',.16,i*.25));[523,659,784,988,1319].forEach((f,i)=>tone(f,1.4,'sine',.08,1+i*.18))},
+  glare(){if(!AC||muted)return;const t=AC.currentTime,o=AC.createOscillator(),g=AC.createGain();o.type='sine';o.frequency.setValueAtTime(220,t);o.frequency.exponentialRampToValueAtTime(1760,t+5);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.12,t+4);g.gain.linearRampToValueAtTime(0,t+6);o.connect(g);g.connect(master);o.start(t);o.stop(t+6.2)},
   focus(){[392,523,659,784,1046,1319].forEach((f,i)=>tone(f,.9,'sine',.07,i*.12))}
 };
 
@@ -751,9 +764,17 @@ function pPlant(){
   say('Unter den Blättern liegt meine Brille! Schnell aufsetzen, damit ich den Zettel lesen kann.',5000);giveItem('glasses');
 }
 function win(){
-  S.won=true;save();closePanel();sfx.door();
-  const e=$('#end');e.style.display='flex';
-  setTimeout(()=>e.classList.add('show'),1400);
+  S.won=true;save();closePanel();go(3);
+  game.classList.add('ending');
+  sfx.door();sfx.glare();
+  say('Die Tür schwingt auf … und dahinter ist nichts als Licht!',4500);
+  $('#w2').classList.add('door-open');
+  setTimeout(()=>$('#glare').classList.add('on'),700);
+  setTimeout(()=>{const e=$('#end');e.style.display='flex';setTimeout(()=>e.classList.add('show'),50)},5200);
+}
+function resetEnding(){
+  game.classList.remove('ending');$('#w2').classList.remove('door-open');$('#glare').classList.remove('on');
+  const e=$('#end');e.style.display='none';e.classList.remove('show');
 }
 
 /* ---------- Hotspots ---------- */
@@ -825,13 +846,13 @@ function particles(){
 function begin(cont){
   startAudio();
   $('#title').style.display='none';
-  $('#end').style.display='none';$('#end').classList.remove('show');
+  resetEnding();
   if(cont&&load()){S=load();applyAll();say('Du träumst weiter …',2400)}
   else{S=newState();save();applyAll();intro()}
 }
 $('#go').onclick=()=>begin(false);
 $('#cont').onclick=()=>begin(true);
-$('#again').onclick=()=>{S=newState();save();$('#end').style.display='none';$('#end').classList.remove('show');applyAll();intro()};
+$('#again').onclick=()=>{resetEnding();S=newState();save();applyAll();intro()};
 $('#snd').onclick=()=>{
   startAudio();muted=!muted;if(master)master.gain.value=muted?0:.55;
   $('#snd').style.opacity=muted?.4:1;
@@ -840,7 +861,7 @@ $('#menu').onclick=()=>{
   if(!S)return;
   openPanel('Menü','<button class="btn" id="m1">Weiterträumen</button><button class="btn" id="m2">Neu beginnen (neuer Traum, neue Codes)</button>',b=>{
     b.querySelector('#m1').onclick=closePanel;
-    b.querySelector('#m2').onclick=()=>{closePanel();S=newState();save();applyAll();intro()};
+    b.querySelector('#m2').onclick=()=>{closePanel();resetEnding();S=newState();save();applyAll();intro()};
   });
 };
 particles();
