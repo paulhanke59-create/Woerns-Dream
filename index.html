@@ -146,6 +146,13 @@ button{font:inherit;color:inherit;cursor:pointer}
 .jig button.sel{border-color:#f4d77a}
 .jig svg{width:100%;height:100%;display:block}
 .cface{display:block;margin:0 auto;width:min(100%,260px)}
+#dark{position:absolute;left:0;right:0;top:0;bottom:var(--invh);z-index:2;pointer-events:none;--lx:50%;--ly:42%}
+#dark.dim{background:rgba(8,4,22,.48)}
+#dark.lit{animation:lton .9s ease-out;background:
+  radial-gradient(circle 190px at var(--lx) var(--ly),rgba(255,226,150,.2) 0,rgba(255,226,150,.07) 60%,rgba(255,226,150,0) 100%),
+  radial-gradient(circle 200px at var(--lx) var(--ly),rgba(6,3,18,0) 0,rgba(6,3,18,0) 28%,rgba(6,3,18,.84) 100%)}
+@keyframes lton{0%{opacity:.3}30%{opacity:1}45%{opacity:.5}100%{opacity:1}}
+#game.ending #dark{opacity:0;transition:opacity 2s}
 #doorG{transform-box:fill-box;transform-origin:left center;transition:transform 2.8s cubic-bezier(.5,0,.8,.4)}
 .door-open #doorG{transform:scaleX(.07)}
 #doorLight{opacity:0;transition:opacity .8s}
@@ -384,6 +391,7 @@ button{font:inherit;color:inherit;cursor:pointer}
     </div>
   </div>
 
+  <div id="dark" class="dim"></div>
   <div id="parts"></div>
   <div id="vig"></div>
   <div id="dots"><i class="on"></i><i></i><i></i><i></i></div>
@@ -418,6 +426,7 @@ const SAVE='woerns-dream-v2';
 let S=null, skip=false, introRunning=false;
 const DEV=true; // Entwurfsmodus: zeigt in jedem Rätsel einen Schlüssel zum sofortigen Lösen. Vor der Veröffentlichung auf false setzen.
 let devSolve=null;
+let lampOn=true;
 const rnd=n=>Math.floor(Math.random()*n);
 
 /* ---------- Zustand ---------- */
@@ -492,7 +501,7 @@ function renderInv(){
   const inv=$('#inv');inv.innerHTML='';
   for(let i=0;i<5;i++){
     const id=S.inv[i];const b=document.createElement('button');b.className='slot'+(id?' full':'');
-    if(id){b.innerHTML=ICON[id](S.flash);b.onclick=()=>useItem(id)}
+    if(id){b.innerHTML=ICON[id](S.flash&&lampOn);b.onclick=()=>useItem(id)}
     inv.appendChild(b);
   }
 }
@@ -500,13 +509,14 @@ function giveItem(id){
   S.inv.push(id);
   if(S.inv.includes('lamp')&&S.inv.includes('batt')){
     S.inv=S.inv.filter(x=>x!=='batt');S.flash=true;
-    setTimeout(()=>{say('Ich setze die Batterien in die Taschenlampe ein … und sie leuchtet! Damit könnte ich im Dunkeln etwas erkennen. Das Regal mit den Figuren wirft so seltsame Schatten.',6500);sfx.good()},5200);
+    setTimeout(()=>{applyDark();renderInv();say('Ich setze die Batterien in die Taschenlampe ein … und sie leuchtet! Ihr Lichtkegel folgt meinem Finger. Das Regal mit den Figuren wirft so seltsame Schatten.',6500);sfx.good()},5200);
   }
   save();renderInv();
 }
 function useItem(id){
   sfx.tap();
   if(id==='glasses'){wearGlasses();return}
+  if(id==='lamp'&&S.flash){lampOn=!lampOn;applyDark();renderInv();say(lampOn?'Die Taschenlampe leuchtet.':'Ich schalte die Taschenlampe aus.',2200);return}
   if(id==='noten'){pNoten();return}
   if(id==='foto'){pFoto();return}
   say(ITEMNAME[id](),2600);
@@ -524,6 +534,7 @@ function wearGlasses(){
 /* ---------- Szene ---------- */
 function symUse(i,x,y,s){return `<use href="#sy${i}" x="${x}" y="${y}" width="${s}" height="${s}"/>`}
 function symSvg(i,s){return `<svg viewBox="0 0 40 40" width="${s}" height="${s}"><use href="#sy${i}" width="40" height="40"/></svg>`}
+function applyDark(){const d=$('#dark');if(d)d.className=(S&&S.flash&&lampOn)?'lit':'dim'}
 function applyAll(){
   $('#picSyms').innerHTML=S.sym.map((v,k)=>`<g style="color:#f4d77a">${symUse(v,16+k*33,31,24)}</g>`).join('');
   $('#drawerG').classList.toggle('open',S.drawer);
@@ -541,7 +552,7 @@ function applyAll(){
   setBlur(S.worn?0:3);
   game.style.setProperty('--pblur',S.worn?'0px':'1.3px');
   game.style.setProperty('--zblur',S.worn?'0px':'9px');
-  renderInv();go(S.wall,true);
+  applyDark();renderInv();go(S.wall,true);
 }
 function go(n,instant){
   n=Math.max(0,Math.min(3,n));S.wall=n;
@@ -789,6 +800,9 @@ const HS={
 };
 let swiped=false,sx=0,sy=0;
 const stage=$('#stage');
+function moveLight(e){const r=stage.getBoundingClientRect(),d=$('#dark');d.style.setProperty('--lx',(e.clientX-r.left)+'px');d.style.setProperty('--ly',(e.clientY-r.top)+'px')}
+stage.addEventListener('pointerdown',moveLight);
+stage.addEventListener('pointermove',moveLight);
 stage.addEventListener('pointerdown',e=>{sx=e.clientX;sy=e.clientY;swiped=false});
 stage.addEventListener('pointerup',e=>{
   const dx=e.clientX-sx,dy=e.clientY-sy;
