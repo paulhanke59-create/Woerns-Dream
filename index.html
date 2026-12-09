@@ -147,6 +147,10 @@ button{font:inherit;color:inherit;cursor:pointer}
 #end.show{opacity:1}
 #end h1{margin:0;font-weight:300;font-size:38px;letter-spacing:2px}
 #end p{margin:0;max-width:300px;line-height:1.5}
+#emusic{position:absolute;top:calc(env(safe-area-inset-top) + 16px);right:16px;width:54px;height:54px;border-radius:50%;border:1px solid #2a204066;background:#fff8;color:#2a2040;display:flex;align-items:center;justify-content:center;padding:0}
+#emusic .slash{display:none}
+#emusic.off .slash{display:inline}
+#emusic.off{opacity:.8}
 #end .btn{color:#2a2040;border-color:#2a204066;background:#fff8;width:220px}
 #ipaper{position:absolute;left:50%;top:38%;z-index:45;width:min(78%,300px);transform:translate(-50%,-50%) rotate(-3deg) scale(.92);opacity:0;pointer-events:none;
   padding:30px 8px;background:#efe6c8;color:#2a2218;border-radius:4px;text-align:center;box-shadow:0 10px 40px #000c,0 0 60px #f4d77a33;
@@ -427,7 +431,8 @@ button{font:inherit;color:inherit;cursor:pointer}
   <div id="panel"><div class="card"><button class="x" id="px">✕</button><div id="pbody"></div></div></div>
   <div id="ipaper"><span></span></div>
   <div id="lids"><div class="lid top"></div><div class="lid bot"></div></div>
-  <div id="end"><h1>Wörns hat's geschafft</h1><p>Es ist geschafft.</p><p style="opacity:.7">Danke fürs Spielen!</p><button class="btn" id="again">Nochmal träumen</button></div>
+  <div id="end"><h1>Wörns hat's geschafft</h1><p>Es ist geschafft.</p><p style="opacity:.7">Danke fürs Spielen!</p><button class="btn" id="again">Nochmal träumen</button>
+    <button id="emusic" aria-label="Ton ein oder aus"><svg viewBox="0 0 32 32" width="30" height="30"><g fill="currentColor"><ellipse cx="9" cy="24" rx="4.5" ry="3.6"/><ellipse cx="23" cy="21" rx="4.5" ry="3.6"/><path d="M12 24V8l14-3v16h-2.4V9.6L14.4 11.4V24z"/></g><g class="slash"><path d="M4 4 28 28" stroke="#efe3b0" stroke-width="7" stroke-linecap="round"/><path d="M4 4 28 28" stroke="#2a2040" stroke-width="3" stroke-linecap="round"/></g></svg></button></div>
   <div id="title">
     <div id="tstars"></div>
     <button id="tmusic" class="off" aria-label="Spieluhr ein oder aus"><svg viewBox="0 0 32 32" width="34" height="34"><g fill="currentColor"><ellipse cx="9" cy="24" rx="4.5" ry="3.6"/><ellipse cx="23" cy="21" rx="4.5" ry="3.6"/><path d="M12 24V8l14-3v16h-2.4V9.6L14.4 11.4V24z"/></g><g class="slash"><path d="M4 4 28 28" stroke="#150e2c" stroke-width="7" stroke-linecap="round"/><path d="M4 4 28 28" stroke="#f4d77a" stroke-width="3" stroke-linecap="round"/></g></svg></button>
@@ -881,6 +886,7 @@ function win(){
   setTimeout(()=>{const e=$('#end');e.style.display='flex';setTimeout(()=>e.classList.add('show'),50)},5200);
 }
 function resetEnding(){
+  syncSoundUI();
   game.classList.remove('ending');$('#w2').classList.remove('door-open');$('#glare').classList.remove('on');
   const e=$('#end');e.style.display='none';e.classList.remove('show');
 }
@@ -975,10 +981,17 @@ function begin(cont){
 }
 $('#go').onclick=()=>begin(false);
 $('#again').onclick=()=>{resetEnding();S=newState();save();applyAll();intro()};
-$('#snd').onclick=()=>{
-  startAudio();muted=!muted;if(master)master.gain.value=muted?0:.55;
+function syncSoundUI(){
   $('#snd').style.opacity=muted?.4:1;
-};
+  $('#emusic').classList.toggle('off',muted);
+}
+function toggleSound(){
+  startAudio();muted=!muted;if(master)master.gain.value=muted?0:.55;
+  if(muted)stopLullaby();
+  syncSoundUI();
+}
+$('#snd').onclick=toggleSound;
+$('#emusic').onclick=toggleSound;
 $('#menu').onclick=()=>{
   if(!S)return;
   openPanel('Menü','<button class="btn" id="m2">Neu beginnen (neuer Traum, neue Codes)</button>',b=>{
