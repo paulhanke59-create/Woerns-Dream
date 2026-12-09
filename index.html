@@ -628,8 +628,9 @@ function pPic(){
   openPanel('Das Traumbild',`<div class="frame soft">${S.sym.map(i=>symSvg(i,52)).join('')}</div><p class="msg">Drei Zeichen in einer festen Reihenfolge, von links nach rechts. Ob sie zu einem Schloss passen? Die Schublade am Nachttisch hat eines …</p>`);
 }
 function solveDrawer(){
+  const hadBatt=S.inv.includes('batt');
   S.drawer=true;sfx.good();closePanel();applyAll();
-  setTimeout(()=>say(S.inv.includes('batt')?'Klick! Die Schublade öffnet sich … darin liegt meine Taschenlampe! Und die Batterien habe ich ja schon.':'Klick! Die Schublade öffnet sich … darin liegt meine Taschenlampe. Aber die Batterien fehlen. Wo finde ich welche? Vielleicht bei etwas, das sich bewegen könnte …',6500),300);
+  setTimeout(()=>say(hadBatt?'Klick! Die Schublade öffnet sich … darin liegt meine Taschenlampe! Und die Batterien habe ich ja schon.':'Klick! Die Schublade öffnet sich … darin liegt meine Taschenlampe. Aber die Batterien fehlen. Wo finde ich welche? Vielleicht bei etwas, das sich bewegen könnte …',6500),300);
   giveItem('lamp');
 }
 function solveRobot(){
