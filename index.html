@@ -453,7 +453,7 @@ const sfx={
 let sayT=0;
 function say(t,ms){
   const el=$('#say');el.textContent=t;el.classList.add('show');
-  clearTimeout(sayT);sayT=setTimeout(()=>el.classList.remove('show'),ms||3400);
+  clearTimeout(sayT);sayT=setTimeout(()=>el.classList.remove('show'),Math.max(ms||0,3400,t.length*70));
 }
 const sleep=ms=>new Promise(r=>{if(skip)return r();setTimeout(r,ms)});
 function setBlur(px){game.style.setProperty('--blur',px+'px')}
@@ -480,7 +480,7 @@ function giveItem(id){
   S.inv.push(id);
   if(S.inv.includes('lamp')&&S.inv.includes('batt')){
     S.inv=S.inv.filter(x=>x!=='batt');S.flash=true;
-    setTimeout(()=>{say('Ich setze die Batterien in die Taschenlampe. Ein warmer Lichtkegel!',3600);sfx.good()},900);
+    setTimeout(()=>{say('Ich setze die Batterien in die Taschenlampe ein … und sie leuchtet! Damit könnte ich im Dunkeln etwas erkennen. Das Regal mit den Figuren wirft so seltsame Schatten.',6500);sfx.good()},5200);
   }
   save();renderInv();
 }
@@ -498,7 +498,7 @@ function wearGlasses(){
   document.documentElement.style.setProperty('--zblur','0px');
   game.style.setProperty('--pblur','0px');
   game.style.setProperty('--zblur','0px');
-  say('Ich setze die Brille auf. Plötzlich hat die Welt Kanten. Jetzt der Zettel!',4200);
+  say('Ich setze die Brille auf. Plötzlich hat die Welt Kanten! Jetzt kann ich den Zettel an der Tür lesen.',5000);
 }
 
 /* ---------- Szene ---------- */
@@ -545,7 +545,7 @@ $('#panel').addEventListener('pointerdown',e=>{if(e.target.id==='panel')closePan
 
 function pPic(){
   S.seenPic=true;applyAll();
-  openPanel('Das Traumbild',`<div class="frame soft">${S.sym.map(i=>symSvg(i,52)).join('')}</div><p class="msg">Drei Zeichen in einer festen Reihenfolge, von links nach rechts. Sie fühlen sich wichtig an.</p>`);
+  openPanel('Das Traumbild',`<div class="frame soft">${S.sym.map(i=>symSvg(i,52)).join('')}</div><p class="msg">Drei Zeichen in einer festen Reihenfolge, von links nach rechts. Ob sie zu einem Schloss passen? Die Schublade am Nachttisch hat eines …</p>`);
 }
 function pDrawer(){
   if(S.drawer){say('Die Schublade ist leer. Nur Staub und Erinnerungen.');return}
@@ -559,7 +559,7 @@ function pDrawer(){
         const i=+b.dataset.i;cur[i]=(cur[i]+1)%4;sfx.tap();draw();
         if(cur.every((v,k)=>v===S.sym[k])){
           S.drawer=true;sfx.good();closePanel();applyAll();
-          setTimeout(()=>say('Klick! Die Schublade springt auf. Eine Taschenlampe, aber sie ist leer.',4200),300);
+          setTimeout(()=>say('Klick! Die Schublade öffnet sich … darin liegt meine Taschenlampe. Aber die Batterien fehlen. Wo finde ich welche? Vielleicht bei etwas, das sich bewegen könnte …',6500),300);
           giveItem('lamp');
         }
       });
@@ -581,7 +581,7 @@ function pRobot(){
         const i=+b.dataset.i;
         if(nb(i).includes(e)){[t[i],t[e]]=[t[e],t[i]];e=i;sfx.step();draw();
           if(solved()){S.robot=true;sfx.good();closePanel();applyAll();
-            setTimeout(()=>say('Die Brustplatte klappt auf. Zwei Batterien!',3600),300);giveItem('batt');}}
+            setTimeout(()=>say('Die Brustplatte klappt auf – zwei Batterien! Die passen bestimmt in meine Taschenlampe.',4500),300);giveItem('batt');}}
       });
     }
     draw();
@@ -591,7 +591,7 @@ function pShadow(){
   if(!S.flash){say('Zu dunkel, um zwischen den Figuren etwas zu erkennen. Ich bräuchte Licht.');return}
   S.seenShadow=true;applyAll();
   const d=S.shadow.split('');
-  openPanel('Schattenspiel',`<div class="sw" id="sw"><div class="lit"><span class="dg" style="left:7%;top:12%">${d[0]}</span><span class="dg" style="left:40%;top:48%">${d[1]}</span><span class="dg" style="left:72%;top:10%">${d[2]}</span></div></div><p class="msg">Zieh den Lichtkegel über die Wand. Lies die Zahl von links nach rechts.</p>`,body=>{
+  openPanel('Schattenspiel',`<div class="sw" id="sw"><div class="lit"><span class="dg" style="left:7%;top:12%">${d[0]}</span><span class="dg" style="left:40%;top:48%">${d[1]}</span><span class="dg" style="left:72%;top:10%">${d[2]}</span></div></div><p class="msg">Zieh den Lichtkegel über die Wand. Drei Ziffern, von links nach rechts. Ein Zahlenschloss habe ich irgendwo gesehen … ein Koffer?</p>`,body=>{
     const sw=body.querySelector('#sw');
     const mv=e=>{const r=sw.getBoundingClientRect();sw.style.setProperty('--x',(e.clientX-r.left)+'px');sw.style.setProperty('--y',(e.clientY-r.top)+'px')};
     sw.addEventListener('pointerdown',e=>{mv(e);sw.setPointerCapture(e.pointerId)});
@@ -609,7 +609,7 @@ function pKoffer(){
         const i=+b.dataset.i;cur[i]=(cur[i]+ +b.dataset.d+10)%10;sfx.tap();draw();
         if(cur.join('')===S.shadow){
           S.koffer=true;sfx.good();closePanel();applyAll();
-          setTimeout(()=>say('Der Koffer springt auf. Zwei Uhrzeiger! Und eine Uhr, die keine hat …',4400),300);
+          setTimeout(()=>say('Das Schloss klickt, der Koffer springt auf. Darin liegen zwei Uhrzeiger! Die Uhr an der Wand hat doch keine mehr …',5500),300);
           giveItem('zeiger');
         }
       });
@@ -620,7 +620,7 @@ function pKoffer(){
 function pZettel(){
   S.seenZettel=true;applyAll();
   const txt=S.code.split('').join(' ');
-  openPanel('Der Zettel',`<div class="paper"><span>${txt}</span></div><p class="msg">${S.worn?'Sechs Ziffern, gestochen scharf. Die Tür wartet.':'Da stehen Zahlen. Oder Striche? Alles verschwimmt. Ich kann sie nicht lesen.'}</p>`);
+  openPanel('Der Zettel',`<div class="paper"><span>${txt}</span></div><p class="msg">${S.worn?'Sechs Ziffern, gestochen scharf. Jetzt schnell zum Tastenfeld an der Tür!':'Da stehen Zahlen. Oder Striche? Alles verschwimmt. Ohne meine Brille ist das hoffnungslos. Wo ist sie nur?'}</p>`);
 }
 function pKeypad(){
   S.seenKeypad=true;applyAll();
@@ -646,7 +646,7 @@ function pKeypad(){
 }
 function pClock(){
   if(S.clockDone){say('Die Uhr läuft rückwärts. Wie es sich im Traum gehört.');return}
-  if(!S.inv.includes('zeiger')){say('Die Uhr hat keine Zeiger mehr. Irgendwo müssen sie sein.');return}
+  if(!S.inv.includes('zeiger')){say('Die Uhr hat keine Zeiger mehr. Irgendwo müssen sie sein. Vielleicht in etwas, das man verschließen kann?');return}
   let h=12,b=12;
   openPanel('Die Uhr','<svg class="cface soft" id="cf" viewBox="0 0 200 200"></svg><div class="row" style="margin-top:12px"><button class="btn" style="margin:0" id="bh">Kleiner Zeiger</button><button class="btn" style="margin:0" id="bb">Großer Zeiger</button></div><p class="msg">Ich habe die Zeiger eingesetzt. Aber welche Zeit zeigt die Uhr an? Irgendwo steht es geschrieben.</p>',body=>{
     const cf=body.querySelector('#cf');
@@ -659,7 +659,7 @@ function pClock(){
     draw();
     const chk=()=>{sfx.tap();draw();
       if(h===S.th&&b===S.tb){S.clockDone=true;sfx.good();closePanel();applyAll();
-        S.inv=S.inv.filter(x=>x!=='zeiger');setTimeout(()=>say('Die Uhr klickt. Hinter dem Zifferblatt steckt ein Notenblatt!',4200),300);giveItem('noten')}};
+        S.inv=S.inv.filter(x=>x!=='zeiger');setTimeout(()=>say('Die Uhr klickt leise. Hinter dem Zifferblatt steckt ein Notenblatt mit fünf Farben! Das erinnert mich an das bunte Instrument auf dem Tisch.',6500),300);giveItem('noten')}};
     body.querySelector('#bh').onclick=()=>{h=h%12+1;chk()};
     body.querySelector('#bb').onclick=()=>{b=b%12+1;chk()};
   });
@@ -683,7 +683,7 @@ function pGlock(){
       buf.push(i);if(buf.length>5)buf.shift();
       if(buf.join()===S.mel.join()){
         S.glock=true;setTimeout(()=>sfx.good(),600);closePanel();applyAll();
-        setTimeout(()=>say('Unter dem Glockenspiel klappt ein Fach auf. Ein zerrissenes Foto!',4200),900);giveItem('foto');
+        setTimeout(()=>say('Die Melodie klingt nach, und unter dem Glockenspiel klappt ein Fach auf. Darin liegt ein zerrissenes Foto. Ich muss die Teile wieder ordnen.',6500),900);giveItem('foto');
       }
     });
   });
@@ -702,7 +702,7 @@ function pFoto(){
         const i=+b.dataset.i;sfx.tap();
         if(sel<0)sel=i;
         else{[o[sel],o[i]]=[o[i],o[sel]];sel=-1;save();
-          if(o.every((v,k)=>v===k)){S.fotoDone=true;sfx.good();applyAll()}}
+          if(o.every((v,k)=>v===k)){S.fotoDone=true;sfx.good();applyAll();setTimeout(()=>say('Das Foto ist wieder ganz! Ein Blumentopf … so einer steht bei der Tür. Dort unter den Blättern sollte ich nachsehen.',6500),400)}}
         draw();
       });
     }
@@ -713,7 +713,7 @@ function pPlant(){
   if(S.gotGlasses){say('Nur noch Erde und große Blätter.');return}
   if(!S.fotoDone){say('Eine Pflanze mit großen Blättern. Ganz normal. Oder?');return}
   S.gotGlasses=true;applyAll();sfx.good();
-  say('Unter den Blättern liegt meine Brille!',3800);giveItem('glasses');
+  say('Unter den Blättern liegt meine Brille! Schnell aufsetzen, damit ich den Zettel lesen kann.',5000);giveItem('glasses');
 }
 function win(){
   S.won=true;save();closePanel();sfx.door();
